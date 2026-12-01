@@ -56,4 +56,12 @@ const makeRequireAuth = (getGroupHome) => async (req, res, next) => {
   } catch (e) { res.status(500).json({ success: false, error: e.message }); }
 };
 
-module.exports = { hashPassword, checkPassword, TEMP_LOGIN_DAYS, isExpiredTemp, signToken, readToken, makeRequireAuth };
+// a short temporary password to share by WhatsApp / SMS (no 0/o/1/l/i, so it is easy to type)
+const makeTempPassword = () => {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';          // no 0/o/1/l/i to avoid mistakes when typing
+  let out = '';
+  for (let i = 0; i < 8; i++) out += chars[crypto.randomInt(chars.length)];
+  return out;
+};
+
+module.exports = { makeTempPassword, hashPassword, checkPassword, TEMP_LOGIN_DAYS, isExpiredTemp, signToken, readToken, makeRequireAuth };
