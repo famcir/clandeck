@@ -845,9 +845,9 @@ function SearchPanel({ q, homeId, onPick, onClose, T }) {
 // Covers the words on this page. Other pages follow later. Malayalam and Hindi wording is a first draft for a native speaker to check.
 const LANGS = [['en', 'English'], ['ml', 'മലയാളം'], ['hi', 'हिन्दी']];
 const STR = {
-  en: { dragHint: 'Drag the picture to place it. Use the slider to zoom.', zoom: 'Zoom', conT: 'Find from my contacts', conHint: 'Your phone or email contacts are checked on our server and are not saved. Only people who already use ClanDeck are shown.', conPick: 'Pick from phone contacts', conFile: 'Upload contacts file', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. Phone or Outlook: export a .vcf or .csv file.', conFound: 'of your contacts are on ClanDeck', conNone: 'None of those contacts are on ClanDeck yet.', conBad: 'Could not read that file.', findPeople: 'Find people', findT: 'Find your family and friends', findHint: 'Type a name in the search bar at the top, then ask to join their family or friends. Nothing is linked until they accept.', findPh: 'Name, mobile or email', findGo: 'Search', findNone: 'Nobody found. Check the spelling, or try their mobile or email.', iAm: 'I am their…', relFather: 'Father', relMother: 'Mother', relSpouse: 'Husband / Wife', relSibling: 'Brother / Sister', relChild: 'Son / Daughter', sendFam: 'Ask to join family', sendFriend: 'Ask to be friends', reqSent: 'Request sent', reqFail: 'Could not send', wantsFam: 'wants to join your family as your', wantsFriend: 'wants to be your friend', addTo: 'Add to group', changeCover: 'Change cover photo', newsCredit: 'Headlines from', newsOpen: 'Tap a headline to read it on the publisher\'s site.', newsLoading: 'Loading headlines…', newsDown: 'News is not available right now.', newsOld: 'Showing the last headlines we got.', edit: 'Edit', save: 'Save', cancel: 'Cancel', saving: 'Saving…', changePhoto: 'Change photo', waiting: 'Waiting for you', nothing: 'Nothing is waiting for you right now', waitingN: 'waiting for you', myGroups: 'My groups', newsT: 'News corner', bio: 'BIO', noBio: 'Add a few lines about yourself', male: 'Male', female: 'Female', pub: 'Public', priv: 'Private', saveFail: 'Could not save', points: 'POINTS', cards: 'CARDS IN DECK', card: 'CARD IN DECK', family: 'FAMILY MEMBERS', groups: 'GROUPS', openChats: 'Open chats', editProfile: 'Edit profile', about: 'ABOUT', userId: 'USER ID', name: 'NAME', nick: 'NICK NAME', visibility: 'VISIBILITY', gender: 'GENDER', born: 'BORN', status: 'STATUS', location: 'LOCATION', living: 'Living', passed: 'Passed away', photos: 'Photos and videos', news: 'News corner', scrap: 'Scrap wall', soon: 'coming soon', hidden: 'Hidden', language: 'Language', member: 'Member of ClanDeck', added: 'Added by a relative or friend', publicNote: 'Everyone can see cards and points' },
-  ml: { dragHint: 'ചിത്രം വലിച്ച് സ്ഥാനം ക്രമീകരിക്കുക. സ്ലൈഡർ ഉപയോഗിച്ച് സൂം ചെയ്യുക.', zoom: 'സൂം', conT: 'എന്റെ കോൺടാക്ടുകളിൽ നിന്ന് കണ്ടെത്തുക', conHint: 'നിങ്ങളുടെ ഫോൺ/ഇമെയിൽ കോൺടാക്ടുകൾ സെർവറിൽ പരിശോധിക്കുന്നു, സൂക്ഷിക്കുന്നില്ല. ClanDeck ഉപയോഗിക്കുന്നവരെ മാത്രം കാണിക്കുന്നു.', conPick: 'ഫോൺ കോൺടാക്ടുകളിൽ നിന്ന് തിരഞ്ഞെടുക്കുക', conFile: 'കോൺടാക്ട് ഫയൽ അപ്‌ലോഡ് ചെയ്യുക', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. ഫോൺ/Outlook: .vcf അല്ലെങ്കിൽ .csv ഫയൽ എക്സ്പോർട്ട് ചെയ്യുക.', conFound: 'കോൺടാക്ടുകൾ ClanDeck-ൽ ഉണ്ട്', conNone: 'ആ കോൺടാക്ടുകളാരും ഇതുവരെ ClanDeck-ൽ ഇല്ല.', conBad: 'ആ ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.', findPeople: 'ആളുകളെ കണ്ടെത്തുക', findT: 'നിങ്ങളുടെ കുടുംബത്തെയും സുഹൃത്തുക്കളെയും കണ്ടെത്തുക', findHint: 'മുകളിലെ സെർച്ച് ബാറിൽ പേര് ടൈപ്പ് ചെയ്ത് അവരുടെ കുടുംബത്തിലോ സുഹൃത്തുക്കളിലോ ചേരാൻ അഭ്യർത്ഥിക്കുക. അവർ സ്വീകരിക്കുന്നതുവരെ ഒന്നും ബന്ധിപ്പിക്കില്ല.', findPh: 'പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഇമെയിൽ', findGo: 'തിരയുക', findNone: 'ആരെയും കണ്ടില്ല. അക്ഷരത്തെറ്റ് നോക്കുക, അല്ലെങ്കിൽ മൊബൈൽ/ഇമെയിൽ നൽകുക.', iAm: 'ഞാൻ അവരുടെ…', relFather: 'അച്ഛൻ', relMother: 'അമ്മ', relSpouse: 'ഭർത്താവ് / ഭാര്യ', relSibling: 'സഹോദരൻ / സഹോദരി', relChild: 'മകൻ / മകൾ', sendFam: 'കുടുംബത്തിൽ ചേരാൻ ചോദിക്കുക', sendFriend: 'സുഹൃത്താകാൻ ചോദിക്കുക', reqSent: 'അഭ്യർത്ഥന അയച്ചു', reqFail: 'അയക്കാൻ കഴിഞ്ഞില്ല', wantsFam: 'നിങ്ങളുടെ കുടുംബത്തിൽ ചേരാൻ ആഗ്രഹിക്കുന്നു:', wantsFriend: 'നിങ്ങളുടെ സുഹൃത്താകാൻ ആഗ്രഹിക്കുന്നു', addTo: 'ഗ്രൂപ്പിൽ ചേർക്കുക', changeCover: 'കവർ ഫോട്ടോ മാറ്റുക', newsCredit: 'തലക്കെട്ടുകൾ:', newsOpen: 'പ്രസാധകരുടെ സൈറ്റിൽ വായിക്കാൻ തലക്കെട്ടിൽ തൊടുക.', newsLoading: 'തലക്കെട്ടുകൾ ലോഡ് ചെയ്യുന്നു…', newsDown: 'ഇപ്പോൾ വാർത്ത ലഭ്യമല്ല.', newsOld: 'അവസാനം ലഭിച്ച തലക്കെട്ടുകൾ കാണിക്കുന്നു.', edit: 'തിരുത്തുക', save: 'സേവ്', cancel: 'റദ്ദാക്കുക', saving: 'സേവ് ചെയ്യുന്നു…', changePhoto: 'ഫോട്ടോ മാറ്റുക', waiting: 'നിങ്ങളെ കാത്തിരിക്കുന്നത്', nothing: 'ഇപ്പോൾ ഒന്നും കാത്തിരിക്കുന്നില്ല', waitingN: 'നിങ്ങളെ കാത്തിരിക്കുന്നു', myGroups: 'എന്റെ ഗ്രൂപ്പുകൾ', newsT: 'വാർത്താ കോർണർ', bio: 'ചെറുവിവരണം', noBio: 'നിങ്ങളെക്കുറിച്ച് ചില വരികൾ ചേർക്കുക', male: 'പുരുഷൻ', female: 'സ്ത്രീ', pub: 'പൊതു', priv: 'സ്വകാര്യം', saveFail: 'സേവ് ചെയ്യാനായില്ല', points: 'പോയിന്റ്', cards: 'ഡെക്കിലെ കാർഡുകൾ', card: 'ഡെക്കിലെ കാർഡ്', family: 'കുടുംബാംഗങ്ങൾ', groups: 'ഗ്രൂപ്പുകൾ', openChats: 'ചാറ്റുകൾ തുറക്കുക', editProfile: 'പ്രൊഫൈൽ എഡിറ്റ്', about: 'വിവരങ്ങൾ', userId: 'യൂസർ ഐഡി', name: 'പേര്', nick: 'വിളിപ്പേര്', visibility: 'ദൃശ്യത', gender: 'ലിംഗം', born: 'ജനനം', status: 'നില', location: 'സ്ഥലം', living: 'ജീവിച്ചിരിക്കുന്നു', passed: 'മരണമടഞ്ഞു', photos: 'ഫോട്ടോകളും വീഡിയോകളും', news: 'വാർത്താ കോർണർ', scrap: 'സ്ക്രാപ്പ് ഭിത്തി', soon: 'ഉടൻ വരുന്നു', hidden: 'മറച്ചിരിക്കുന്നു', language: 'ഭാഷ', member: 'ക്ലാൻഡെക്ക് അംഗം', added: 'ബന്ധുവോ സുഹൃത്തോ ചേർത്തത്', publicNote: 'കാർഡുകളും പോയിന്റും എല്ലാവർക്കും കാണാം' },
-  hi: { dragHint: 'तस्वीर को खींचकर सही जगह रखें। ज़ूम के लिए स्लाइडर चलाएँ।', zoom: 'ज़ूम', conT: 'मेरे कॉन्टैक्ट्स से खोजें', conHint: 'आपके फ़ोन या ईमेल कॉन्टैक्ट्स हमारे सर्वर पर जाँचे जाते हैं और सहेजे नहीं जाते। केवल ClanDeck पर मौजूद लोग दिखते हैं।', conPick: 'फ़ोन कॉन्टैक्ट्स से चुनें', conFile: 'कॉन्टैक्ट्स फ़ाइल अपलोड करें', conHelp: 'Gmail: contacts.google.com → Export → Google CSV। फ़ोन या Outlook: .vcf या .csv फ़ाइल एक्सपोर्ट करें।', conFound: 'कॉन्टैक्ट्स ClanDeck पर हैं', conNone: 'इनमें से कोई अभी ClanDeck पर नहीं है।', conBad: 'वह फ़ाइल पढ़ी नहीं जा सकी।', findPeople: 'लोगों को खोजें', findT: 'अपने परिवार और दोस्तों को खोजें', findHint: 'ऊपर की सर्च बार में नाम लिखें, फिर उनके परिवार या दोस्तों में जुड़ने का अनुरोध भेजें। उनके स्वीकार करने तक कुछ नहीं जुड़ेगा।', findPh: 'नाम, मोबाइल या ईमेल', findGo: 'खोजें', findNone: 'कोई नहीं मिला। वर्तनी जाँचें, या उनका मोबाइल/ईमेल आज़माएँ।', iAm: 'मैं उनका…', relFather: 'पिता', relMother: 'माता', relSpouse: 'पति / पत्नी', relSibling: 'भाई / बहन', relChild: 'बेटा / बेटी', sendFam: 'परिवार में जुड़ने का अनुरोध', sendFriend: 'दोस्त बनने का अनुरोध', reqSent: 'अनुरोध भेजा गया', reqFail: 'भेज नहीं सका', wantsFam: 'आपके परिवार में जुड़ना चाहते हैं, आपके', wantsFriend: 'आपके दोस्त बनना चाहते हैं', addTo: 'ग्रुप में जोड़ें', changeCover: 'कवर फ़ोटो बदलें', newsCredit: 'सुर्खियाँ:', newsOpen: 'प्रकाशक की साइट पर पढ़ने के लिए सुर्खी पर टैप करें।', newsLoading: 'सुर्खियाँ लोड हो रही हैं…', newsDown: 'अभी समाचार उपलब्ध नहीं है।', newsOld: 'पिछली मिली सुर्खियाँ दिखा रहे हैं।', edit: 'बदलें', save: 'सहेजें', cancel: 'रद्द करें', saving: 'सहेज रहे हैं…', changePhoto: 'फ़ोटो बदलें', waiting: 'आपका इंतज़ार', nothing: 'अभी आपका कुछ इंतज़ार नहीं कर रहा', waitingN: 'आपका इंतज़ार कर रहे हैं', myGroups: 'मेरे ग्रुप', newsT: 'समाचार कोना', bio: 'संक्षिप्त परिचय', noBio: 'अपने बारे में कुछ पंक्तियाँ जोड़ें', male: 'पुरुष', female: 'महिला', pub: 'सार्वजनिक', priv: 'निजी', saveFail: 'सहेज नहीं सके', points: 'पॉइंट', cards: 'डेक में कार्ड', card: 'डेक में कार्ड', family: 'परिवार के सदस्य', groups: 'ग्रुप', openChats: 'चैट खोलें', editProfile: 'प्रोफ़ाइल बदलें', about: 'परिचय', userId: 'यूज़र आईडी', name: 'नाम', nick: 'उपनाम', visibility: 'दृश्यता', gender: 'लिंग', born: 'जन्म', status: 'स्थिति', location: 'स्थान', living: 'जीवित', passed: 'स्वर्गवासी', photos: 'फ़ोटो और वीडियो', news: 'समाचार कोना', scrap: 'स्क्रैप वॉल', soon: 'जल्द आ रहा है', hidden: 'छिपा हुआ', language: 'भाषा', member: 'क्लैनडेक सदस्य', added: 'रिश्तेदार या दोस्त ने जोड़ा', publicNote: 'कार्ड और पॉइंट सभी देख सकते हैं' },
+  en: { mNew: 'New folder', mName: 'Folder name', mCreate: 'Create', mBack: 'Back', mAdd: '+ Add photos or videos', mOnlyMe: 'Only me', mFamily: 'My family', mAll: 'Everyone', mWho: 'Who can see', mItems: 'items', mItem: 'item', mNoFolders: 'No folders yet. Make one and add photos or short videos.', mNoItems: 'Nothing in this folder yet.', mDelQ: 'Delete this?', mYes: 'Yes, delete', mNo: 'Keep', mDelFolder: 'Delete folder', mDelFolderQ: 'Delete this folder and everything in it?', mRename: 'Rename', mUp: 'Uploading', mOf: 'of', mShrink: 'Shrinking video', mTip: 'Videos: short clips up to 30 seconds. They are shrunk to about 1 MB automatically.', mFail: 'Could not upload', vidBad: 'Could not read that video', vidLong: 'Clips can be up to 30 seconds', vidBig: 'That clip is still too big. Try a shorter one', vidNoShrink: 'This browser cannot shrink videos. Please use Chrome, or a clip under 2 MB', mNotPic: 'Only pictures and videos can be added', mClose: 'Close', mPrev: 'Previous', mNext: 'Next', dragHint: 'Drag the picture to place it. Use the slider to zoom.', zoom: 'Zoom', conT: 'Find from my contacts', conHint: 'Your phone or email contacts are checked on our server and are not saved. Only people who already use ClanDeck are shown.', conPick: 'Pick from phone contacts', conFile: 'Upload contacts file', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. Phone or Outlook: export a .vcf or .csv file.', conFound: 'of your contacts are on ClanDeck', conNone: 'None of those contacts are on ClanDeck yet.', conBad: 'Could not read that file.', findPeople: 'Find people', findT: 'Find your family and friends', findHint: 'Type a name in the search bar at the top, then ask to join their family or friends. Nothing is linked until they accept.', findPh: 'Name, mobile or email', findGo: 'Search', findNone: 'Nobody found. Check the spelling, or try their mobile or email.', iAm: 'I am their…', relFather: 'Father', relMother: 'Mother', relSpouse: 'Husband / Wife', relSibling: 'Brother / Sister', relChild: 'Son / Daughter', sendFam: 'Ask to join family', sendFriend: 'Ask to be friends', reqSent: 'Request sent', reqFail: 'Could not send', wantsFam: 'wants to join your family as your', wantsFriend: 'wants to be your friend', addTo: 'Add to group', changeCover: 'Change cover photo', newsCredit: 'Headlines from', newsOpen: 'Tap a headline to read it on the publisher\'s site.', newsLoading: 'Loading headlines…', newsDown: 'News is not available right now.', newsOld: 'Showing the last headlines we got.', edit: 'Edit', save: 'Save', cancel: 'Cancel', saving: 'Saving…', changePhoto: 'Change photo', waiting: 'Waiting for you', nothing: 'Nothing is waiting for you right now', waitingN: 'waiting for you', myGroups: 'My groups', newsT: 'News corner', bio: 'BIO', noBio: 'Add a few lines about yourself', male: 'Male', female: 'Female', pub: 'Public', priv: 'Private', saveFail: 'Could not save', points: 'POINTS', cards: 'CARDS IN DECK', card: 'CARD IN DECK', family: 'FAMILY MEMBERS', groups: 'GROUPS', openChats: 'Open chats', editProfile: 'Edit profile', about: 'ABOUT', userId: 'USER ID', name: 'NAME', nick: 'NICK NAME', visibility: 'VISIBILITY', gender: 'GENDER', born: 'BORN', status: 'STATUS', location: 'LOCATION', living: 'Living', passed: 'Passed away', photos: 'Photos and videos', news: 'News corner', scrap: 'Scrap wall', soon: 'coming soon', hidden: 'Hidden', language: 'Language', member: 'Member of ClanDeck', added: 'Added by a relative or friend', publicNote: 'Everyone can see cards and points' },
+  ml: { mNew: 'പുതിയ ഫോൾഡർ', mName: 'ഫോൾഡറിന്റെ പേര്', mCreate: 'ഉണ്ടാക്കുക', mBack: 'തിരികെ', mAdd: '+ ഫോട്ടോ / വീഡിയോ ചേർക്കുക', mOnlyMe: 'ഞാൻ മാത്രം', mFamily: 'എന്റെ കുടുംബം', mAll: 'എല്ലാവരും', mWho: 'ആർക്കൊക്കെ കാണാം', mItems: 'ഇനങ്ങൾ', mItem: 'ഇനം', mNoFolders: 'ഫോൾഡറുകൾ ഇല്ല. ഒന്ന് ഉണ്ടാക്കി ഫോട്ടോയോ ചെറിയ വീഡിയോയോ ചേർക്കുക.', mNoItems: 'ഈ ഫോൾഡറിൽ ഒന്നുമില്ല.', mDelQ: 'ഇത് ഇല്ലാതാക്കണോ?', mYes: 'അതെ, ഇല്ലാതാക്കുക', mNo: 'വേണ്ട', mDelFolder: 'ഫോൾഡർ ഇല്ലാതാക്കുക', mDelFolderQ: 'ഈ ഫോൾഡറും അതിലെ എല്ലാം ഇല്ലാതാക്കണോ?', mRename: 'പേര് മാറ്റുക', mUp: 'അപ്‌ലോഡ് ചെയ്യുന്നു', mOf: '/', mShrink: 'വീഡിയോ ചെറുതാക്കുന്നു', mTip: 'വീഡിയോ: 30 സെക്കൻഡ് വരെയുള്ള ചെറിയ ക്ലിപ്പുകൾ. തനിയെ ഏകദേശം 1 MB ആയി ചെറുതാക്കും.', mFail: 'അപ്‌ലോഡ് ചെയ്യാനായില്ല', vidBad: 'ആ വീഡിയോ വായിക്കാൻ കഴിഞ്ഞില്ല', vidLong: 'ക്ലിപ്പുകൾ 30 സെക്കൻഡ് വരെ ആകാം', vidBig: 'ആ ക്ലിപ്പ് ഇപ്പോഴും വലുതാണ്. ചെറുത് പരീക്ഷിക്കുക', vidNoShrink: 'ഈ ബ്രൗസറിന് വീഡിയോ ചെറുതാക്കാൻ കഴിയില്ല. Chrome ഉപയോഗിക്കുക, അല്ലെങ്കിൽ 2 MB-ൽ താഴെയുള്ള ക്ലിപ്പ്', mNotPic: 'ചിത്രങ്ങളും വീഡിയോകളും മാത്രം ചേർക്കാം', mClose: 'അടയ്ക്കുക', mPrev: 'മുമ്പത്തേത്', mNext: 'അടുത്തത്', dragHint: 'ചിത്രം വലിച്ച് സ്ഥാനം ക്രമീകരിക്കുക. സ്ലൈഡർ ഉപയോഗിച്ച് സൂം ചെയ്യുക.', zoom: 'സൂം', conT: 'എന്റെ കോൺടാക്ടുകളിൽ നിന്ന് കണ്ടെത്തുക', conHint: 'നിങ്ങളുടെ ഫോൺ/ഇമെയിൽ കോൺടാക്ടുകൾ സെർവറിൽ പരിശോധിക്കുന്നു, സൂക്ഷിക്കുന്നില്ല. ClanDeck ഉപയോഗിക്കുന്നവരെ മാത്രം കാണിക്കുന്നു.', conPick: 'ഫോൺ കോൺടാക്ടുകളിൽ നിന്ന് തിരഞ്ഞെടുക്കുക', conFile: 'കോൺടാക്ട് ഫയൽ അപ്‌ലോഡ് ചെയ്യുക', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. ഫോൺ/Outlook: .vcf അല്ലെങ്കിൽ .csv ഫയൽ എക്സ്പോർട്ട് ചെയ്യുക.', conFound: 'കോൺടാക്ടുകൾ ClanDeck-ൽ ഉണ്ട്', conNone: 'ആ കോൺടാക്ടുകളാരും ഇതുവരെ ClanDeck-ൽ ഇല്ല.', conBad: 'ആ ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.', findPeople: 'ആളുകളെ കണ്ടെത്തുക', findT: 'നിങ്ങളുടെ കുടുംബത്തെയും സുഹൃത്തുക്കളെയും കണ്ടെത്തുക', findHint: 'മുകളിലെ സെർച്ച് ബാറിൽ പേര് ടൈപ്പ് ചെയ്ത് അവരുടെ കുടുംബത്തിലോ സുഹൃത്തുക്കളിലോ ചേരാൻ അഭ്യർത്ഥിക്കുക. അവർ സ്വീകരിക്കുന്നതുവരെ ഒന്നും ബന്ധിപ്പിക്കില്ല.', findPh: 'പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഇമെയിൽ', findGo: 'തിരയുക', findNone: 'ആരെയും കണ്ടില്ല. അക്ഷരത്തെറ്റ് നോക്കുക, അല്ലെങ്കിൽ മൊബൈൽ/ഇമെയിൽ നൽകുക.', iAm: 'ഞാൻ അവരുടെ…', relFather: 'അച്ഛൻ', relMother: 'അമ്മ', relSpouse: 'ഭർത്താവ് / ഭാര്യ', relSibling: 'സഹോദരൻ / സഹോദരി', relChild: 'മകൻ / മകൾ', sendFam: 'കുടുംബത്തിൽ ചേരാൻ ചോദിക്കുക', sendFriend: 'സുഹൃത്താകാൻ ചോദിക്കുക', reqSent: 'അഭ്യർത്ഥന അയച്ചു', reqFail: 'അയക്കാൻ കഴിഞ്ഞില്ല', wantsFam: 'നിങ്ങളുടെ കുടുംബത്തിൽ ചേരാൻ ആഗ്രഹിക്കുന്നു:', wantsFriend: 'നിങ്ങളുടെ സുഹൃത്താകാൻ ആഗ്രഹിക്കുന്നു', addTo: 'ഗ്രൂപ്പിൽ ചേർക്കുക', changeCover: 'കവർ ഫോട്ടോ മാറ്റുക', newsCredit: 'തലക്കെട്ടുകൾ:', newsOpen: 'പ്രസാധകരുടെ സൈറ്റിൽ വായിക്കാൻ തലക്കെട്ടിൽ തൊടുക.', newsLoading: 'തലക്കെട്ടുകൾ ലോഡ് ചെയ്യുന്നു…', newsDown: 'ഇപ്പോൾ വാർത്ത ലഭ്യമല്ല.', newsOld: 'അവസാനം ലഭിച്ച തലക്കെട്ടുകൾ കാണിക്കുന്നു.', edit: 'തിരുത്തുക', save: 'സേവ്', cancel: 'റദ്ദാക്കുക', saving: 'സേവ് ചെയ്യുന്നു…', changePhoto: 'ഫോട്ടോ മാറ്റുക', waiting: 'നിങ്ങളെ കാത്തിരിക്കുന്നത്', nothing: 'ഇപ്പോൾ ഒന്നും കാത്തിരിക്കുന്നില്ല', waitingN: 'നിങ്ങളെ കാത്തിരിക്കുന്നു', myGroups: 'എന്റെ ഗ്രൂപ്പുകൾ', newsT: 'വാർത്താ കോർണർ', bio: 'ചെറുവിവരണം', noBio: 'നിങ്ങളെക്കുറിച്ച് ചില വരികൾ ചേർക്കുക', male: 'പുരുഷൻ', female: 'സ്ത്രീ', pub: 'പൊതു', priv: 'സ്വകാര്യം', saveFail: 'സേവ് ചെയ്യാനായില്ല', points: 'പോയിന്റ്', cards: 'ഡെക്കിലെ കാർഡുകൾ', card: 'ഡെക്കിലെ കാർഡ്', family: 'കുടുംബാംഗങ്ങൾ', groups: 'ഗ്രൂപ്പുകൾ', openChats: 'ചാറ്റുകൾ തുറക്കുക', editProfile: 'പ്രൊഫൈൽ എഡിറ്റ്', about: 'വിവരങ്ങൾ', userId: 'യൂസർ ഐഡി', name: 'പേര്', nick: 'വിളിപ്പേര്', visibility: 'ദൃശ്യത', gender: 'ലിംഗം', born: 'ജനനം', status: 'നില', location: 'സ്ഥലം', living: 'ജീവിച്ചിരിക്കുന്നു', passed: 'മരണമടഞ്ഞു', photos: 'ഫോട്ടോകളും വീഡിയോകളും', news: 'വാർത്താ കോർണർ', scrap: 'സ്ക്രാപ്പ് ഭിത്തി', soon: 'ഉടൻ വരുന്നു', hidden: 'മറച്ചിരിക്കുന്നു', language: 'ഭാഷ', member: 'ക്ലാൻഡെക്ക് അംഗം', added: 'ബന്ധുവോ സുഹൃത്തോ ചേർത്തത്', publicNote: 'കാർഡുകളും പോയിന്റും എല്ലാവർക്കും കാണാം' },
+  hi: { mNew: 'नया फ़ोल्डर', mName: 'फ़ोल्डर का नाम', mCreate: 'बनाएँ', mBack: 'वापस', mAdd: '+ फ़ोटो या वीडियो जोड़ें', mOnlyMe: 'सिर्फ़ मैं', mFamily: 'मेरा परिवार', mAll: 'सब', mWho: 'कौन देख सकता है', mItems: 'आइटम', mItem: 'आइटम', mNoFolders: 'अभी कोई फ़ोल्डर नहीं। एक बनाएँ और फ़ोटो या छोटे वीडियो जोड़ें।', mNoItems: 'इस फ़ोल्डर में अभी कुछ नहीं।', mDelQ: 'इसे हटाएँ?', mYes: 'हाँ, हटाएँ', mNo: 'रहने दें', mDelFolder: 'फ़ोल्डर हटाएँ', mDelFolderQ: 'यह फ़ोल्डर और इसमें सब कुछ हटाएँ?', mRename: 'नाम बदलें', mUp: 'अपलोड हो रहा है', mOf: 'में से', mShrink: 'वीडियो छोटा किया जा रहा है', mTip: 'वीडियो: 30 सेकंड तक की छोटी क्लिप। अपने आप लगभग 1 MB की हो जाती हैं।', mFail: 'अपलोड नहीं हो सका', vidBad: 'वह वीडियो पढ़ा नहीं जा सका', vidLong: 'क्लिप 30 सेकंड तक की हो सकती है', vidBig: 'वह क्लिप अब भी बड़ी है। छोटी आज़माएँ', vidNoShrink: 'यह ब्राउज़र वीडियो छोटा नहीं कर सकता। Chrome इस्तेमाल करें, या 2 MB से छोटी क्लिप', mNotPic: 'सिर्फ़ फ़ोटो और वीडियो जोड़े जा सकते हैं', mClose: 'बंद करें', mPrev: 'पिछला', mNext: 'अगला', dragHint: 'तस्वीर को खींचकर सही जगह रखें। ज़ूम के लिए स्लाइडर चलाएँ।', zoom: 'ज़ूम', conT: 'मेरे कॉन्टैक्ट्स से खोजें', conHint: 'आपके फ़ोन या ईमेल कॉन्टैक्ट्स हमारे सर्वर पर जाँचे जाते हैं और सहेजे नहीं जाते। केवल ClanDeck पर मौजूद लोग दिखते हैं।', conPick: 'फ़ोन कॉन्टैक्ट्स से चुनें', conFile: 'कॉन्टैक्ट्स फ़ाइल अपलोड करें', conHelp: 'Gmail: contacts.google.com → Export → Google CSV। फ़ोन या Outlook: .vcf या .csv फ़ाइल एक्सपोर्ट करें।', conFound: 'कॉन्टैक्ट्स ClanDeck पर हैं', conNone: 'इनमें से कोई अभी ClanDeck पर नहीं है।', conBad: 'वह फ़ाइल पढ़ी नहीं जा सकी।', findPeople: 'लोगों को खोजें', findT: 'अपने परिवार और दोस्तों को खोजें', findHint: 'ऊपर की सर्च बार में नाम लिखें, फिर उनके परिवार या दोस्तों में जुड़ने का अनुरोध भेजें। उनके स्वीकार करने तक कुछ नहीं जुड़ेगा।', findPh: 'नाम, मोबाइल या ईमेल', findGo: 'खोजें', findNone: 'कोई नहीं मिला। वर्तनी जाँचें, या उनका मोबाइल/ईमेल आज़माएँ।', iAm: 'मैं उनका…', relFather: 'पिता', relMother: 'माता', relSpouse: 'पति / पत्नी', relSibling: 'भाई / बहन', relChild: 'बेटा / बेटी', sendFam: 'परिवार में जुड़ने का अनुरोध', sendFriend: 'दोस्त बनने का अनुरोध', reqSent: 'अनुरोध भेजा गया', reqFail: 'भेज नहीं सका', wantsFam: 'आपके परिवार में जुड़ना चाहते हैं, आपके', wantsFriend: 'आपके दोस्त बनना चाहते हैं', addTo: 'ग्रुप में जोड़ें', changeCover: 'कवर फ़ोटो बदलें', newsCredit: 'सुर्खियाँ:', newsOpen: 'प्रकाशक की साइट पर पढ़ने के लिए सुर्खी पर टैप करें।', newsLoading: 'सुर्खियाँ लोड हो रही हैं…', newsDown: 'अभी समाचार उपलब्ध नहीं है।', newsOld: 'पिछली मिली सुर्खियाँ दिखा रहे हैं।', edit: 'बदलें', save: 'सहेजें', cancel: 'रद्द करें', saving: 'सहेज रहे हैं…', changePhoto: 'फ़ोटो बदलें', waiting: 'आपका इंतज़ार', nothing: 'अभी आपका कुछ इंतज़ार नहीं कर रहा', waitingN: 'आपका इंतज़ार कर रहे हैं', myGroups: 'मेरे ग्रुप', newsT: 'समाचार कोना', bio: 'संक्षिप्त परिचय', noBio: 'अपने बारे में कुछ पंक्तियाँ जोड़ें', male: 'पुरुष', female: 'महिला', pub: 'सार्वजनिक', priv: 'निजी', saveFail: 'सहेज नहीं सके', points: 'पॉइंट', cards: 'डेक में कार्ड', card: 'डेक में कार्ड', family: 'परिवार के सदस्य', groups: 'ग्रुप', openChats: 'चैट खोलें', editProfile: 'प्रोफ़ाइल बदलें', about: 'परिचय', userId: 'यूज़र आईडी', name: 'नाम', nick: 'उपनाम', visibility: 'दृश्यता', gender: 'लिंग', born: 'जन्म', status: 'स्थिति', location: 'स्थान', living: 'जीवित', passed: 'स्वर्गवासी', photos: 'फ़ोटो और वीडियो', news: 'समाचार कोना', scrap: 'स्क्रैप वॉल', soon: 'जल्द आ रहा है', hidden: 'छिपा हुआ', language: 'भाषा', member: 'क्लैनडेक सदस्य', added: 'रिश्तेदार या दोस्त ने जोड़ा', publicNote: 'कार्ड और पॉइंट सभी देख सकते हैं' },
 };
 function useLang() {
   const [lang, setLangState] = useState(() => { try { const v = localStorage.getItem('clandeck_lang'); return STR[v] ? v : 'en'; } catch { return 'en'; } });
@@ -1023,6 +1023,282 @@ function FindPeople({ T, selfId }) {
           {(conRows || []).map(row)}
         </div>
       </div>
+    </div>
+  );
+}
+
+// ================= PHOTOS AND VIDEOS: named folders, each with its own visibility =================
+const MEDIA_MAX_CLIP_SECONDS = 30;
+const MEDIA_VIS = ['me', 'family', 'everyone'];
+const visIcon = (v) => (v === 'me' ? '🔒' : v === 'family' ? '👪' : '🌐');
+const resizeJpeg = async (src, maxSide, quality) => {
+  const img = await loadImg(src);
+  const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+  return c.toDataURL('image/jpeg', quality);
+};
+// pictures: 1280 px on the long side; preview: 320 px
+const preparePhoto = async (file) => {
+  const src = await readAsDataUrl(file);
+  return { image: await resizeJpeg(src, 1280, 0.8), thumb: await resizeJpeg(src, 320, 0.7) };
+};
+// clips: must be up to 30 seconds. They are played once in the background and recorded again at 480 px and a low bitrate,
+// which brings a clip to about 1 MB. (If this browser cannot record, a clip that is already under 2 MB is sent as it is.)
+const prepareVideo = async (file, T, onProgress) => {
+  const url = URL.createObjectURL(file);
+  try {
+    const v = document.createElement('video');
+    v.preload = 'auto'; v.playsInline = true; v.src = url;
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error(T.vidBad)); });
+    if (v.duration === Infinity) {      // clips recorded in the browser carry no length: playing to the very end makes the browser work it out
+      await new Promise((res) => { v.ontimeupdate = () => { v.ontimeupdate = null; res(); }; v.currentTime = 1e101; setTimeout(res, 3000); });
+      v.currentTime = 0;
+    }
+    const dur = v.duration;
+    if (!Number.isFinite(dur) || dur <= 0) throw new Error(T.vidBad);
+    if (dur > MEDIA_MAX_CLIP_SECONDS + 0.5) throw new Error(T.vidLong);
+    const k = Math.min(1, 480 / Math.max(v.videoWidth, v.videoHeight));
+    const w = Math.max(2, Math.round((v.videoWidth * k) / 2) * 2), h = Math.max(2, Math.round((v.videoHeight * k) / 2) * 2);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    const seek = (t) => new Promise((res) => { const done = () => { v.onseeked = null; res(); }; v.onseeked = done; v.currentTime = t; setTimeout(done, 1500); });
+    await seek(Math.min(0.2, dur / 2));
+    ctx.drawImage(v, 0, 0, w, h);
+    const thumb = await resizeJpeg(c.toDataURL('image/jpeg', 0.8), 320, 0.7);
+    const types = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+    const mt = typeof MediaRecorder !== 'undefined' && c.captureStream ? types.find((t) => MediaRecorder.isTypeSupported(t)) : null;
+    if (!mt) {
+      if (file.size <= 1.9 * 1024 * 1024 && /^video\/(webm|mp4)$/.test(file.type)) return { video: await readAsDataUrl(file), thumb, seconds: dur };
+      throw new Error(T.vidNoShrink);
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const actx = AC ? new AC() : null;
+    let dest = null;
+    try { if (actx) { const node = actx.createMediaElementSource(v); dest = actx.createMediaStreamDestination(); node.connect(dest); } } catch { dest = null; }   // not connected to the speakers: the clip is silent while it is shrunk
+    const stream = c.captureStream(20);
+    if (dest) dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+    const vbps = Math.round(Math.min(600000, Math.max(120000, 8e6 / dur - 24000)));
+    const rec = new MediaRecorder(stream, { mimeType: mt, videoBitsPerSecond: vbps, audioBitsPerSecond: 24000 });
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise((res) => { rec.onstop = res; });
+    await seek(0);
+    rec.start(500);
+    if (actx && actx.state === 'suspended') { try { await actx.resume(); } catch { /* ignore */ } }
+    await v.play();
+    let raf = 0;
+    const loop = () => { ctx.drawImage(v, 0, 0, w, h); onProgress && onProgress(Math.min(99, Math.round((100 * v.currentTime) / dur))); raf = requestAnimationFrame(loop); };
+    loop();
+    await new Promise((res) => { v.onended = res; setTimeout(res, (dur + 4) * 1000); });
+    cancelAnimationFrame(raf); rec.stop(); await stopped;
+    if (actx) { try { actx.close(); } catch { /* ignore */ } }
+    const blob = new Blob(chunks, { type: mt.split(';')[0] });
+    if (blob.size > 1.9 * 1024 * 1024) throw new Error(T.vidBig);
+    return { video: await readAsDataUrl(blob), thumb, seconds: dur };
+  } finally { URL.revokeObjectURL(url); }
+};
+
+function MediaCard({ T, profileId, mine }) {
+  const token = (() => { try { return localStorage.getItem('token') || ''; } catch { return ''; } })();
+  const hdr = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+  const fileUrl = (id, thumb) => `${API_URL}/api/media/file/${encodeURIComponent(id)}?token=${encodeURIComponent(token)}${thumb ? '&v=thumb' : ''}`;
+  const [albums, setAlbums] = useState(null);
+  const [open, setOpen] = useState(null);          // the folder that is open: { id, name, visibility, mine }
+  const [items, setItems] = useState([]);
+  const [lightbox, setLightbox] = useState(-1);    // index of the open picture / clip
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newVis, setNewVis] = useState('family');
+  const [renaming, setRenaming] = useState(null);  // text while renaming
+  const [askDel, setAskDel] = useState('');        // item id (or 'folder') waiting for a yes
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const visLabel = (v) => (v === 'me' ? T.mOnlyMe : v === 'family' ? T.mFamily : T.mAll);
+
+  const loadAlbums = useCallback(async () => {
+    try {
+      const j = await fetch(`${API_URL}/api/media/albums?profile_id=${encodeURIComponent(profileId)}`, { headers: hdr }).then((r) => r.json());
+      setAlbums(j.success ? j.data : []);
+    } catch { setAlbums([]); }
+  }, [profileId]); // eslint-disable-line
+  useEffect(() => { setOpen(null); setItems([]); setAlbums(null); setErr(''); loadAlbums(); }, [loadAlbums]);
+  const loadItems = async (id) => {
+    try {
+      const j = await fetch(`${API_URL}/api/media/albums/${encodeURIComponent(id)}/items`, { headers: hdr }).then((r) => r.json());
+      if (j.success) { setOpen(j.album); setItems(j.data); } else setErr(j.error || T.mFail);
+    } catch { setErr(T.mFail); }
+  };
+  const createFolder = async (e) => {
+    if (e) e.preventDefault();
+    setErr('');
+    try {
+      const j = await fetch(`${API_URL}/api/media/albums`, { method: 'POST', headers: hdr, body: JSON.stringify({ name: newName, visibility: newVis }) }).then((r) => r.json());
+      if (!j.success) { setErr(j.error || T.mFail); return; }
+      setCreating(false); setNewName(''); await loadAlbums(); await loadItems(j.data.id);
+    } catch { setErr(T.mFail); }
+  };
+  const editFolder = async (changes) => {
+    setErr('');
+    try {
+      const j = await fetch(`${API_URL}/api/media/albums/${encodeURIComponent(open.id)}`, { method: 'PUT', headers: hdr, body: JSON.stringify(changes) }).then((r) => r.json());
+      if (!j.success) { setErr(j.error || T.mFail); return false; }
+      setOpen((o) => ({ ...o, ...j.data })); setRenaming(null); loadAlbums(); return true;
+    } catch { setErr(T.mFail); return false; }
+  };
+  const deleteFolder = async () => {
+    try {
+      const j = await fetch(`${API_URL}/api/media/albums/${encodeURIComponent(open.id)}`, { method: 'DELETE', headers: hdr }).then((r) => r.json());
+      if (!j.success) { setErr(j.error || T.mFail); return; }
+      setOpen(null); setItems([]); setAskDel(''); loadAlbums();
+    } catch { setErr(T.mFail); }
+  };
+  const deleteItem = async (id) => {
+    try {
+      const j = await fetch(`${API_URL}/api/media/items/${encodeURIComponent(id)}`, { method: 'DELETE', headers: hdr }).then((r) => r.json());
+      if (!j.success) { setErr(j.error || T.mFail); return; }
+      setItems((a) => a.filter((x) => x.id !== id)); setAskDel(''); setLightbox(-1); loadAlbums();
+    } catch { setErr(T.mFail); }
+  };
+  const addFiles = async (list) => {
+    const files = [...(list || [])];
+    if (!files.length || !open) return;
+    setErr('');
+    let done = 0;
+    for (const f of files) {
+      const isVid = /^video\//.test(f.type), isImg = /^image\//.test(f.type);
+      if (!isVid && !isImg) { setErr(T.mNotPic); continue; }
+      try {
+        setBusy(`${T.mUp} ${done + 1} ${T.mOf} ${files.length}…`);
+        const body = isVid ? { kind: 'video', ...(await prepareVideo(f, T, (p) => setBusy(`${T.mShrink} ${done + 1} ${T.mOf} ${files.length} · ${p}%`))) } : { kind: 'photo', ...(await preparePhoto(f)) };
+        setBusy(`${T.mUp} ${done + 1} ${T.mOf} ${files.length}…`);
+        const j = await fetch(`${API_URL}/api/media/albums/${encodeURIComponent(open.id)}/items`, { method: 'POST', headers: hdr, body: JSON.stringify(body) }).then((r) => r.json());
+        if (!j.success) throw new Error(j.error || T.mFail);
+        setItems((a) => [j.data, ...a]);
+      } catch (e) { setErr(`${f.name}: ${e.message}`); }
+      done += 1;
+    }
+    setBusy(''); loadAlbums();
+  };
+  useEffect(() => {
+    if (lightbox < 0) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setLightbox(-1); else if (e.key === 'ArrowRight') setLightbox((i) => Math.min(items.length - 1, i + 1)); else if (e.key === 'ArrowLeft') setLightbox((i) => Math.max(0, i - 1)); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [lightbox, items.length]);
+
+  if (albums === null) return null;
+  if (!mine && !albums.length) return null;       // nothing to show on someone else's page
+  const b = { padding: '6px 12px', borderRadius: 20, border: 'none', background: '#111', color: '#fff', fontWeight: 600, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' };
+  const b2 = { ...b, background: '#fff', color: '#111', border: '1px solid #d8c5a3' };
+  const inp = { padding: '8px 10px', border: '1px solid #d8c5a3', borderRadius: 8, fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' };
+  const cur = lightbox >= 0 ? items[lightbox] : null;
+  return (
+    <div id="media-card" className="card" style={{ padding: 14 }}>
+      {!open ? (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+            <div style={{ fontWeight: 600, fontSize: 14 }}>{T.photos}</div>
+            {mine && !creating && <button type="button" onClick={() => { setCreating(true); setErr(''); }} style={b}>+ {T.mNew}</button>}
+          </div>
+          {creating && (
+            <form onSubmit={createFolder} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10, padding: 10, background: '#fbf7ee', border: '1px solid #eadcc0', borderRadius: 12 }}>
+              <input autoFocus value={newName} maxLength={80} onChange={(e) => setNewName(e.target.value)} placeholder={T.mName} aria-label={T.mName} style={inp} />
+              <select value={newVis} onChange={(e) => setNewVis(e.target.value)} aria-label={T.mWho} style={{ ...inp, background: '#fff' }}>
+                {MEDIA_VIS.map((v) => <option key={v} value={v}>{visIcon(v)} {T.mWho}: {visLabel(v)}</option>)}
+              </select>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button type="submit" disabled={!newName.trim()} style={b}>{T.mCreate}</button>
+                <button type="button" onClick={() => { setCreating(false); setNewName(''); setErr(''); }} style={b2}>{T.cancel}</button>
+              </div>
+            </form>
+          )}
+          {!albums.length && !creating && <p style={{ margin: 0, fontSize: 12, color: '#aaa', lineHeight: '17px' }}>{T.mNoFolders}</p>}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+            {albums.map((a) => (
+              <button key={a.id} type="button" onClick={() => { setErr(''); loadItems(a.id); }} aria-label={a.name} style={{ border: '1px solid #eadcc0', background: '#fbf7ee', borderRadius: 12, padding: 6, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', minWidth: 0 }}>
+                <div style={{ aspectRatio: '1 / 1', borderRadius: 8, background: '#eadcc0', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>
+                  {a.cover_item_id ? <img src={fileUrl(a.cover_item_id, true)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '📁'}
+                </div>
+                <div style={{ fontWeight: 600, fontSize: 12, marginTop: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.name}</div>
+                <div style={{ fontSize: 10, color: '#8a7a5c' }}>{a.count} {a.count === 1 ? T.mItem : T.mItems} · {visIcon(a.visibility)}</div>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <button type="button" onClick={() => { setOpen(null); setItems([]); setErr(''); setAskDel(''); setRenaming(null); }} style={b2}>← {T.mBack}</button>
+            {renaming === null
+              ? <div style={{ fontWeight: 600, fontSize: 14, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={open.name}>{open.name}</div>
+              : <form onSubmit={(e) => { e.preventDefault(); editFolder({ name: renaming }); }} style={{ display: 'flex', gap: 4, flex: 1, minWidth: 0 }}>
+                  <input autoFocus value={renaming} maxLength={80} onChange={(e) => setRenaming(e.target.value)} aria-label={T.mName} style={{ ...inp, flex: 1, minWidth: 0, padding: '5px 8px' }} />
+                  <button type="submit" disabled={!renaming.trim()} style={b}>{T.save}</button>
+                </form>}
+            {mine && renaming === null && <button type="button" onClick={() => setRenaming(open.name)} aria-label={T.mRename} title={T.mRename} style={{ ...b2, padding: '6px 8px' }}><PenIcon size={14} /></button>}
+          </div>
+          {open.mine && (
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
+              <select value={open.visibility} onChange={(e) => editFolder({ visibility: e.target.value })} aria-label={T.mWho} style={{ ...inp, padding: '5px 8px', fontSize: 12, background: '#fff' }}>
+                {MEDIA_VIS.map((v) => <option key={v} value={v}>{visIcon(v)} {T.mWho}: {visLabel(v)}</option>)}
+              </select>
+              {askDel === 'folder'
+                ? <span style={{ fontSize: 12 }}>{T.mDelFolderQ} <button type="button" onClick={deleteFolder} style={{ ...b, background: '#b3261e' }}>{T.mYes}</button> <button type="button" onClick={() => setAskDel('')} style={b2}>{T.mNo}</button></span>
+                : <button type="button" onClick={() => setAskDel('folder')} style={{ ...b2, color: '#b3261e' }}>🗑 {T.mDelFolder}</button>}
+            </div>
+          )}
+          {!open.mine && <div style={{ fontSize: 11, color: '#8a7a5c', marginBottom: 8 }}>{visIcon(open.visibility)} {visLabel(open.visibility)}</div>}
+          {open.mine && (
+            <>
+              <label style={{ ...b, display: 'inline-block', opacity: busy ? 0.6 : 1, cursor: busy ? 'default' : 'pointer' }}>
+                {T.mAdd}
+                <input type="file" multiple accept="image/*,video/*" disabled={!!busy} onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} style={{ display: 'none' }} />
+              </label>
+              <p style={{ margin: '6px 0 0', fontSize: 10, color: '#aaa', lineHeight: '14px' }}>{T.mTip}</p>
+            </>
+          )}
+          {busy && <p role="status" style={{ margin: '8px 0 0', fontSize: 12, color: '#8a6d1c' }}>{busy}</p>}
+          {!items.length && !busy && <p style={{ margin: '10px 0 0', fontSize: 12, color: '#aaa' }}>{T.mNoItems}</p>}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginTop: 10 }}>
+            {items.map((m, i) => (
+              <div key={m.id} style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: 8, overflow: 'hidden', background: '#eadcc0' }}>
+                <button type="button" onClick={() => setLightbox(i)} aria-label={m.kind === 'video' ? 'Video' : 'Photo'} style={{ position: 'absolute', inset: 0, border: 'none', padding: 0, background: 'none', cursor: 'pointer' }}>
+                  <img src={fileUrl(m.id, true)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  {m.kind === 'video' && <span style={{ position: 'absolute', left: 4, bottom: 4, background: 'rgba(0,0,0,.65)', color: '#fff', borderRadius: 10, fontSize: 10, padding: '1px 6px' }}>▶{m.seconds ? ` ${Math.round(m.seconds)}s` : ''}</span>}
+                </button>
+                {open.mine && askDel !== m.id && <button type="button" onClick={() => setAskDel(m.id)} aria-label={`${T.mDelQ}`} title={T.mDelQ} style={{ position: 'absolute', right: 3, top: 3, width: 22, height: 22, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,.65)', color: '#fff', fontSize: 13, lineHeight: '22px', padding: 0, cursor: 'pointer' }}>×</button>}
+                {open.mine && askDel === m.id && (
+                  <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.75)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 10, textAlign: 'center', padding: 4 }}>
+                    {T.mDelQ}
+                    <button type="button" onClick={() => deleteItem(m.id)} style={{ ...b, background: '#b3261e', padding: '3px 8px', fontSize: 10 }}>{T.mYes}</button>
+                    <button type="button" onClick={() => setAskDel('')} style={{ ...b2, padding: '3px 8px', fontSize: 10 }}>{T.mNo}</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {err && <p role="alert" style={{ margin: '8px 0 0', fontSize: 12, color: '#b3261e', wordBreak: 'break-word' }}>{err}</p>}
+      {cur && (
+        <div role="dialog" aria-modal="true" aria-label={open ? open.name : ''} onClick={() => setLightbox(-1)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ position: 'relative', maxWidth: '96vw', maxHeight: '90vh', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+            {cur.kind === 'video'
+              ? <video key={cur.id} src={fileUrl(cur.id)} controls autoPlay playsInline style={{ maxWidth: '96vw', maxHeight: '78vh', background: '#000', borderRadius: 8 }} />
+              : <img key={cur.id} src={fileUrl(cur.id)} alt="" style={{ maxWidth: '96vw', maxHeight: '78vh', borderRadius: 8, objectFit: 'contain' }} />}
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button type="button" disabled={lightbox <= 0} onClick={() => setLightbox((i) => i - 1)} aria-label={T.mPrev} style={{ ...b2, opacity: lightbox <= 0 ? 0.4 : 1 }}>‹</button>
+              <span style={{ color: '#fff', fontSize: 12 }}>{lightbox + 1} / {items.length}</span>
+              <button type="button" disabled={lightbox >= items.length - 1} onClick={() => setLightbox((i) => i + 1)} aria-label={T.mNext} style={{ ...b2, opacity: lightbox >= items.length - 1 ? 0.4 : 1 }}>›</button>
+              {open && open.mine && (askDel === cur.id
+                ? <><span style={{ color: '#fff', fontSize: 12 }}>{T.mDelQ}</span><button type="button" onClick={() => deleteItem(cur.id)} style={{ ...b, background: '#b3261e' }}>{T.mYes}</button><button type="button" onClick={() => setAskDel('')} style={b2}>{T.mNo}</button></>
+                : <button type="button" onClick={() => setAskDel(cur.id)} style={{ ...b2, color: '#b3261e' }}>🗑</button>)}
+              <button type="button" onClick={() => setLightbox(-1)} style={b2}>{T.mClose}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1722,7 +1998,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
             </div>
           ) : <div className="card" style={{textAlign:'center', padding:'40px'}}><p style={{color:'#aaa', fontSize:'13px'}}>Family Tree is hidden</p></div>}
           <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))', gap:'12px', marginTop:'12px'}}>
-            {[T.photos, T.scrap].map((t) => (
+            {[T.scrap].map((t) => (
               <div key={t} className="card" style={{minWidth:0}}>
                 <div style={{fontSize:'11px', fontWeight:600, color:'#888', letterSpacing:'1px', marginBottom:6}}>{t}</div>
                 <p style={{margin:0, fontSize:'12px', color:'#aaa'}}><i>({T.soon})</i></p>
@@ -1734,6 +2010,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
         <div>
           {!viewing && <WaitingCard notes={notes} busyId={noteBusy} onAnswer={answerNote} groups={groups} err={noteErr} onOpen={(p) => { setViewing({ ...p, way: '' }); window.scrollTo({ top: 0 }); }} T={T} />}
           {!viewing && (treeCount === 0 || showFind) && <div style={{marginTop:'16px'}}><FindPeople T={T} selfId={selfId} /></div>}
+          <div style={{marginTop:'16px'}}><MediaCard T={T} profileId={viewing ? viewing.id : selfId} mine={!viewing} /></div>
           {!viewing && <div style={{marginTop:'16px'}}><NewsCorner T={T} /></div>}
           <div style={{marginTop: viewing ? 0 : '16px'}}><AdSlot kind="square" /></div>
         </div>

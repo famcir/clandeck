@@ -1100,5 +1100,13 @@ app.get('/api/photos/:id/:file', async (req, res) => {
   }
 });
 
+// ----- PHOTOS AND VIDEOS (named folders) live in routes/media.js; the files go to the same Railway bucket -----
+const mediaStorage = global.__clandeckMediaStorage || {      // (the global is only used by the test harness)
+  put: (key, body, type) => s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: body, ContentType: type })),
+  del: (key) => s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })),
+  get: async (key, range) => { const o = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key, Range: range })); return { body: o.Body, length: o.ContentLength, contentRange: o.ContentRange }; },
+};
+require('./routes/media')(app, { pool, requireAuth, collectFamily, storage: mediaStorage });
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Clandeck API v3 - Running on ${PORT}`));
