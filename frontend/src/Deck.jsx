@@ -845,9 +845,9 @@ function SearchPanel({ q, homeId, onPick, onClose, T }) {
 // Covers the words on this page. Other pages follow later. Malayalam and Hindi wording is a first draft for a native speaker to check.
 const LANGS = [['en', 'English'], ['ml', 'മലയാളം'], ['hi', 'हिन्दी']];
 const STR = {
-  en: { conT: 'Find from my contacts', conHint: 'Your phone or email contacts are checked on our server and are not saved. Only people who already use ClanDeck are shown.', conPick: 'Pick from phone contacts', conFile: 'Upload contacts file', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. Phone or Outlook: export a .vcf or .csv file.', conFound: 'of your contacts are on ClanDeck', conNone: 'None of those contacts are on ClanDeck yet.', conBad: 'Could not read that file.', findPeople: 'Find people', findT: 'Find your family and friends', findHint: 'Type a name in the search bar at the top, then ask to join their family or friends. Nothing is linked until they accept.', findPh: 'Name, mobile or email', findGo: 'Search', findNone: 'Nobody found. Check the spelling, or try their mobile or email.', iAm: 'I am their…', relFather: 'Father', relMother: 'Mother', relSpouse: 'Husband / Wife', relSibling: 'Brother / Sister', relChild: 'Son / Daughter', sendFam: 'Ask to join family', sendFriend: 'Ask to be friends', reqSent: 'Request sent', reqFail: 'Could not send', wantsFam: 'wants to join your family as your', wantsFriend: 'wants to be your friend', addTo: 'Add to group', changeCover: 'Change cover photo', newsCredit: 'Headlines from', newsOpen: 'Tap a headline to read it on the publisher\'s site.', newsLoading: 'Loading headlines…', newsDown: 'News is not available right now.', newsOld: 'Showing the last headlines we got.', edit: 'Edit', save: 'Save', cancel: 'Cancel', saving: 'Saving…', changePhoto: 'Change photo', waiting: 'Waiting for you', nothing: 'Nothing is waiting for you right now', waitingN: 'waiting for you', myGroups: 'My groups', newsT: 'News corner', bio: 'BIO', noBio: 'Add a few lines about yourself', male: 'Male', female: 'Female', pub: 'Public', priv: 'Private', saveFail: 'Could not save', points: 'POINTS', cards: 'CARDS IN DECK', card: 'CARD IN DECK', family: 'FAMILY MEMBERS', groups: 'GROUPS', openChats: 'Open chats', editProfile: 'Edit profile', about: 'ABOUT', userId: 'USER ID', name: 'NAME', nick: 'NICK NAME', visibility: 'VISIBILITY', gender: 'GENDER', born: 'BORN', status: 'STATUS', location: 'LOCATION', living: 'Living', passed: 'Passed away', photos: 'Photos and videos', news: 'News corner', scrap: 'Scrap wall', soon: 'coming soon', hidden: 'Hidden', language: 'Language', member: 'Member of ClanDeck', added: 'Added by a relative or friend', publicNote: 'Everyone can see cards and points' },
-  ml: { conT: 'എന്റെ കോൺടാക്ടുകളിൽ നിന്ന് കണ്ടെത്തുക', conHint: 'നിങ്ങളുടെ ഫോൺ/ഇമെയിൽ കോൺടാക്ടുകൾ സെർവറിൽ പരിശോധിക്കുന്നു, സൂക്ഷിക്കുന്നില്ല. ClanDeck ഉപയോഗിക്കുന്നവരെ മാത്രം കാണിക്കുന്നു.', conPick: 'ഫോൺ കോൺടാക്ടുകളിൽ നിന്ന് തിരഞ്ഞെടുക്കുക', conFile: 'കോൺടാക്ട് ഫയൽ അപ്‌ലോഡ് ചെയ്യുക', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. ഫോൺ/Outlook: .vcf അല്ലെങ്കിൽ .csv ഫയൽ എക്സ്പോർട്ട് ചെയ്യുക.', conFound: 'കോൺടാക്ടുകൾ ClanDeck-ൽ ഉണ്ട്', conNone: 'ആ കോൺടാക്ടുകളാരും ഇതുവരെ ClanDeck-ൽ ഇല്ല.', conBad: 'ആ ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.', findPeople: 'ആളുകളെ കണ്ടെത്തുക', findT: 'നിങ്ങളുടെ കുടുംബത്തെയും സുഹൃത്തുക്കളെയും കണ്ടെത്തുക', findHint: 'മുകളിലെ സെർച്ച് ബാറിൽ പേര് ടൈപ്പ് ചെയ്ത് അവരുടെ കുടുംബത്തിലോ സുഹൃത്തുക്കളിലോ ചേരാൻ അഭ്യർത്ഥിക്കുക. അവർ സ്വീകരിക്കുന്നതുവരെ ഒന്നും ബന്ധിപ്പിക്കില്ല.', findPh: 'പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഇമെയിൽ', findGo: 'തിരയുക', findNone: 'ആരെയും കണ്ടില്ല. അക്ഷരത്തെറ്റ് നോക്കുക, അല്ലെങ്കിൽ മൊബൈൽ/ഇമെയിൽ നൽകുക.', iAm: 'ഞാൻ അവരുടെ…', relFather: 'അച്ഛൻ', relMother: 'അമ്മ', relSpouse: 'ഭർത്താവ് / ഭാര്യ', relSibling: 'സഹോദരൻ / സഹോദരി', relChild: 'മകൻ / മകൾ', sendFam: 'കുടുംബത്തിൽ ചേരാൻ ചോദിക്കുക', sendFriend: 'സുഹൃത്താകാൻ ചോദിക്കുക', reqSent: 'അഭ്യർത്ഥന അയച്ചു', reqFail: 'അയക്കാൻ കഴിഞ്ഞില്ല', wantsFam: 'നിങ്ങളുടെ കുടുംബത്തിൽ ചേരാൻ ആഗ്രഹിക്കുന്നു:', wantsFriend: 'നിങ്ങളുടെ സുഹൃത്താകാൻ ആഗ്രഹിക്കുന്നു', addTo: 'ഗ്രൂപ്പിൽ ചേർക്കുക', changeCover: 'കവർ ഫോട്ടോ മാറ്റുക', newsCredit: 'തലക്കെട്ടുകൾ:', newsOpen: 'പ്രസാധകരുടെ സൈറ്റിൽ വായിക്കാൻ തലക്കെട്ടിൽ തൊടുക.', newsLoading: 'തലക്കെട്ടുകൾ ലോഡ് ചെയ്യുന്നു…', newsDown: 'ഇപ്പോൾ വാർത്ത ലഭ്യമല്ല.', newsOld: 'അവസാനം ലഭിച്ച തലക്കെട്ടുകൾ കാണിക്കുന്നു.', edit: 'തിരുത്തുക', save: 'സേവ്', cancel: 'റദ്ദാക്കുക', saving: 'സേവ് ചെയ്യുന്നു…', changePhoto: 'ഫോട്ടോ മാറ്റുക', waiting: 'നിങ്ങളെ കാത്തിരിക്കുന്നത്', nothing: 'ഇപ്പോൾ ഒന്നും കാത്തിരിക്കുന്നില്ല', waitingN: 'നിങ്ങളെ കാത്തിരിക്കുന്നു', myGroups: 'എന്റെ ഗ്രൂപ്പുകൾ', newsT: 'വാർത്താ കോർണർ', bio: 'ചെറുവിവരണം', noBio: 'നിങ്ങളെക്കുറിച്ച് ചില വരികൾ ചേർക്കുക', male: 'പുരുഷൻ', female: 'സ്ത്രീ', pub: 'പൊതു', priv: 'സ്വകാര്യം', saveFail: 'സേവ് ചെയ്യാനായില്ല', points: 'പോയിന്റ്', cards: 'ഡെക്കിലെ കാർഡുകൾ', card: 'ഡെക്കിലെ കാർഡ്', family: 'കുടുംബാംഗങ്ങൾ', groups: 'ഗ്രൂപ്പുകൾ', openChats: 'ചാറ്റുകൾ തുറക്കുക', editProfile: 'പ്രൊഫൈൽ എഡിറ്റ്', about: 'വിവരങ്ങൾ', userId: 'യൂസർ ഐഡി', name: 'പേര്', nick: 'വിളിപ്പേര്', visibility: 'ദൃശ്യത', gender: 'ലിംഗം', born: 'ജനനം', status: 'നില', location: 'സ്ഥലം', living: 'ജീവിച്ചിരിക്കുന്നു', passed: 'മരണമടഞ്ഞു', photos: 'ഫോട്ടോകളും വീഡിയോകളും', news: 'വാർത്താ കോർണർ', scrap: 'സ്ക്രാപ്പ് ഭിത്തി', soon: 'ഉടൻ വരുന്നു', hidden: 'മറച്ചിരിക്കുന്നു', language: 'ഭാഷ', member: 'ക്ലാൻഡെക്ക് അംഗം', added: 'ബന്ധുവോ സുഹൃത്തോ ചേർത്തത്', publicNote: 'കാർഡുകളും പോയിന്റും എല്ലാവർക്കും കാണാം' },
-  hi: { conT: 'मेरे कॉन्टैक्ट्स से खोजें', conHint: 'आपके फ़ोन या ईमेल कॉन्टैक्ट्स हमारे सर्वर पर जाँचे जाते हैं और सहेजे नहीं जाते। केवल ClanDeck पर मौजूद लोग दिखते हैं।', conPick: 'फ़ोन कॉन्टैक्ट्स से चुनें', conFile: 'कॉन्टैक्ट्स फ़ाइल अपलोड करें', conHelp: 'Gmail: contacts.google.com → Export → Google CSV। फ़ोन या Outlook: .vcf या .csv फ़ाइल एक्सपोर्ट करें।', conFound: 'कॉन्टैक्ट्स ClanDeck पर हैं', conNone: 'इनमें से कोई अभी ClanDeck पर नहीं है।', conBad: 'वह फ़ाइल पढ़ी नहीं जा सकी।', findPeople: 'लोगों को खोजें', findT: 'अपने परिवार और दोस्तों को खोजें', findHint: 'ऊपर की सर्च बार में नाम लिखें, फिर उनके परिवार या दोस्तों में जुड़ने का अनुरोध भेजें। उनके स्वीकार करने तक कुछ नहीं जुड़ेगा।', findPh: 'नाम, मोबाइल या ईमेल', findGo: 'खोजें', findNone: 'कोई नहीं मिला। वर्तनी जाँचें, या उनका मोबाइल/ईमेल आज़माएँ।', iAm: 'मैं उनका…', relFather: 'पिता', relMother: 'माता', relSpouse: 'पति / पत्नी', relSibling: 'भाई / बहन', relChild: 'बेटा / बेटी', sendFam: 'परिवार में जुड़ने का अनुरोध', sendFriend: 'दोस्त बनने का अनुरोध', reqSent: 'अनुरोध भेजा गया', reqFail: 'भेज नहीं सका', wantsFam: 'आपके परिवार में जुड़ना चाहते हैं, आपके', wantsFriend: 'आपके दोस्त बनना चाहते हैं', addTo: 'ग्रुप में जोड़ें', changeCover: 'कवर फ़ोटो बदलें', newsCredit: 'सुर्खियाँ:', newsOpen: 'प्रकाशक की साइट पर पढ़ने के लिए सुर्खी पर टैप करें।', newsLoading: 'सुर्खियाँ लोड हो रही हैं…', newsDown: 'अभी समाचार उपलब्ध नहीं है।', newsOld: 'पिछली मिली सुर्खियाँ दिखा रहे हैं।', edit: 'बदलें', save: 'सहेजें', cancel: 'रद्द करें', saving: 'सहेज रहे हैं…', changePhoto: 'फ़ोटो बदलें', waiting: 'आपका इंतज़ार', nothing: 'अभी आपका कुछ इंतज़ार नहीं कर रहा', waitingN: 'आपका इंतज़ार कर रहे हैं', myGroups: 'मेरे ग्रुप', newsT: 'समाचार कोना', bio: 'संक्षिप्त परिचय', noBio: 'अपने बारे में कुछ पंक्तियाँ जोड़ें', male: 'पुरुष', female: 'महिला', pub: 'सार्वजनिक', priv: 'निजी', saveFail: 'सहेज नहीं सके', points: 'पॉइंट', cards: 'डेक में कार्ड', card: 'डेक में कार्ड', family: 'परिवार के सदस्य', groups: 'ग्रुप', openChats: 'चैट खोलें', editProfile: 'प्रोफ़ाइल बदलें', about: 'परिचय', userId: 'यूज़र आईडी', name: 'नाम', nick: 'उपनाम', visibility: 'दृश्यता', gender: 'लिंग', born: 'जन्म', status: 'स्थिति', location: 'स्थान', living: 'जीवित', passed: 'स्वर्गवासी', photos: 'फ़ोटो और वीडियो', news: 'समाचार कोना', scrap: 'स्क्रैप वॉल', soon: 'जल्द आ रहा है', hidden: 'छिपा हुआ', language: 'भाषा', member: 'क्लैनडेक सदस्य', added: 'रिश्तेदार या दोस्त ने जोड़ा', publicNote: 'कार्ड और पॉइंट सभी देख सकते हैं' },
+  en: { dragHint: 'Drag the picture to place it. Use the slider to zoom.', zoom: 'Zoom', conT: 'Find from my contacts', conHint: 'Your phone or email contacts are checked on our server and are not saved. Only people who already use ClanDeck are shown.', conPick: 'Pick from phone contacts', conFile: 'Upload contacts file', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. Phone or Outlook: export a .vcf or .csv file.', conFound: 'of your contacts are on ClanDeck', conNone: 'None of those contacts are on ClanDeck yet.', conBad: 'Could not read that file.', findPeople: 'Find people', findT: 'Find your family and friends', findHint: 'Type a name in the search bar at the top, then ask to join their family or friends. Nothing is linked until they accept.', findPh: 'Name, mobile or email', findGo: 'Search', findNone: 'Nobody found. Check the spelling, or try their mobile or email.', iAm: 'I am their…', relFather: 'Father', relMother: 'Mother', relSpouse: 'Husband / Wife', relSibling: 'Brother / Sister', relChild: 'Son / Daughter', sendFam: 'Ask to join family', sendFriend: 'Ask to be friends', reqSent: 'Request sent', reqFail: 'Could not send', wantsFam: 'wants to join your family as your', wantsFriend: 'wants to be your friend', addTo: 'Add to group', changeCover: 'Change cover photo', newsCredit: 'Headlines from', newsOpen: 'Tap a headline to read it on the publisher\'s site.', newsLoading: 'Loading headlines…', newsDown: 'News is not available right now.', newsOld: 'Showing the last headlines we got.', edit: 'Edit', save: 'Save', cancel: 'Cancel', saving: 'Saving…', changePhoto: 'Change photo', waiting: 'Waiting for you', nothing: 'Nothing is waiting for you right now', waitingN: 'waiting for you', myGroups: 'My groups', newsT: 'News corner', bio: 'BIO', noBio: 'Add a few lines about yourself', male: 'Male', female: 'Female', pub: 'Public', priv: 'Private', saveFail: 'Could not save', points: 'POINTS', cards: 'CARDS IN DECK', card: 'CARD IN DECK', family: 'FAMILY MEMBERS', groups: 'GROUPS', openChats: 'Open chats', editProfile: 'Edit profile', about: 'ABOUT', userId: 'USER ID', name: 'NAME', nick: 'NICK NAME', visibility: 'VISIBILITY', gender: 'GENDER', born: 'BORN', status: 'STATUS', location: 'LOCATION', living: 'Living', passed: 'Passed away', photos: 'Photos and videos', news: 'News corner', scrap: 'Scrap wall', soon: 'coming soon', hidden: 'Hidden', language: 'Language', member: 'Member of ClanDeck', added: 'Added by a relative or friend', publicNote: 'Everyone can see cards and points' },
+  ml: { dragHint: 'ചിത്രം വലിച്ച് സ്ഥാനം ക്രമീകരിക്കുക. സ്ലൈഡർ ഉപയോഗിച്ച് സൂം ചെയ്യുക.', zoom: 'സൂം', conT: 'എന്റെ കോൺടാക്ടുകളിൽ നിന്ന് കണ്ടെത്തുക', conHint: 'നിങ്ങളുടെ ഫോൺ/ഇമെയിൽ കോൺടാക്ടുകൾ സെർവറിൽ പരിശോധിക്കുന്നു, സൂക്ഷിക്കുന്നില്ല. ClanDeck ഉപയോഗിക്കുന്നവരെ മാത്രം കാണിക്കുന്നു.', conPick: 'ഫോൺ കോൺടാക്ടുകളിൽ നിന്ന് തിരഞ്ഞെടുക്കുക', conFile: 'കോൺടാക്ട് ഫയൽ അപ്‌ലോഡ് ചെയ്യുക', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. ഫോൺ/Outlook: .vcf അല്ലെങ്കിൽ .csv ഫയൽ എക്സ്പോർട്ട് ചെയ്യുക.', conFound: 'കോൺടാക്ടുകൾ ClanDeck-ൽ ഉണ്ട്', conNone: 'ആ കോൺടാക്ടുകളാരും ഇതുവരെ ClanDeck-ൽ ഇല്ല.', conBad: 'ആ ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.', findPeople: 'ആളുകളെ കണ്ടെത്തുക', findT: 'നിങ്ങളുടെ കുടുംബത്തെയും സുഹൃത്തുക്കളെയും കണ്ടെത്തുക', findHint: 'മുകളിലെ സെർച്ച് ബാറിൽ പേര് ടൈപ്പ് ചെയ്ത് അവരുടെ കുടുംബത്തിലോ സുഹൃത്തുക്കളിലോ ചേരാൻ അഭ്യർത്ഥിക്കുക. അവർ സ്വീകരിക്കുന്നതുവരെ ഒന്നും ബന്ധിപ്പിക്കില്ല.', findPh: 'പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഇമെയിൽ', findGo: 'തിരയുക', findNone: 'ആരെയും കണ്ടില്ല. അക്ഷരത്തെറ്റ് നോക്കുക, അല്ലെങ്കിൽ മൊബൈൽ/ഇമെയിൽ നൽകുക.', iAm: 'ഞാൻ അവരുടെ…', relFather: 'അച്ഛൻ', relMother: 'അമ്മ', relSpouse: 'ഭർത്താവ് / ഭാര്യ', relSibling: 'സഹോദരൻ / സഹോദരി', relChild: 'മകൻ / മകൾ', sendFam: 'കുടുംബത്തിൽ ചേരാൻ ചോദിക്കുക', sendFriend: 'സുഹൃത്താകാൻ ചോദിക്കുക', reqSent: 'അഭ്യർത്ഥന അയച്ചു', reqFail: 'അയക്കാൻ കഴിഞ്ഞില്ല', wantsFam: 'നിങ്ങളുടെ കുടുംബത്തിൽ ചേരാൻ ആഗ്രഹിക്കുന്നു:', wantsFriend: 'നിങ്ങളുടെ സുഹൃത്താകാൻ ആഗ്രഹിക്കുന്നു', addTo: 'ഗ്രൂപ്പിൽ ചേർക്കുക', changeCover: 'കവർ ഫോട്ടോ മാറ്റുക', newsCredit: 'തലക്കെട്ടുകൾ:', newsOpen: 'പ്രസാധകരുടെ സൈറ്റിൽ വായിക്കാൻ തലക്കെട്ടിൽ തൊടുക.', newsLoading: 'തലക്കെട്ടുകൾ ലോഡ് ചെയ്യുന്നു…', newsDown: 'ഇപ്പോൾ വാർത്ത ലഭ്യമല്ല.', newsOld: 'അവസാനം ലഭിച്ച തലക്കെട്ടുകൾ കാണിക്കുന്നു.', edit: 'തിരുത്തുക', save: 'സേവ്', cancel: 'റദ്ദാക്കുക', saving: 'സേവ് ചെയ്യുന്നു…', changePhoto: 'ഫോട്ടോ മാറ്റുക', waiting: 'നിങ്ങളെ കാത്തിരിക്കുന്നത്', nothing: 'ഇപ്പോൾ ഒന്നും കാത്തിരിക്കുന്നില്ല', waitingN: 'നിങ്ങളെ കാത്തിരിക്കുന്നു', myGroups: 'എന്റെ ഗ്രൂപ്പുകൾ', newsT: 'വാർത്താ കോർണർ', bio: 'ചെറുവിവരണം', noBio: 'നിങ്ങളെക്കുറിച്ച് ചില വരികൾ ചേർക്കുക', male: 'പുരുഷൻ', female: 'സ്ത്രീ', pub: 'പൊതു', priv: 'സ്വകാര്യം', saveFail: 'സേവ് ചെയ്യാനായില്ല', points: 'പോയിന്റ്', cards: 'ഡെക്കിലെ കാർഡുകൾ', card: 'ഡെക്കിലെ കാർഡ്', family: 'കുടുംബാംഗങ്ങൾ', groups: 'ഗ്രൂപ്പുകൾ', openChats: 'ചാറ്റുകൾ തുറക്കുക', editProfile: 'പ്രൊഫൈൽ എഡിറ്റ്', about: 'വിവരങ്ങൾ', userId: 'യൂസർ ഐഡി', name: 'പേര്', nick: 'വിളിപ്പേര്', visibility: 'ദൃശ്യത', gender: 'ലിംഗം', born: 'ജനനം', status: 'നില', location: 'സ്ഥലം', living: 'ജീവിച്ചിരിക്കുന്നു', passed: 'മരണമടഞ്ഞു', photos: 'ഫോട്ടോകളും വീഡിയോകളും', news: 'വാർത്താ കോർണർ', scrap: 'സ്ക്രാപ്പ് ഭിത്തി', soon: 'ഉടൻ വരുന്നു', hidden: 'മറച്ചിരിക്കുന്നു', language: 'ഭാഷ', member: 'ക്ലാൻഡെക്ക് അംഗം', added: 'ബന്ധുവോ സുഹൃത്തോ ചേർത്തത്', publicNote: 'കാർഡുകളും പോയിന്റും എല്ലാവർക്കും കാണാം' },
+  hi: { dragHint: 'तस्वीर को खींचकर सही जगह रखें। ज़ूम के लिए स्लाइडर चलाएँ।', zoom: 'ज़ूम', conT: 'मेरे कॉन्टैक्ट्स से खोजें', conHint: 'आपके फ़ोन या ईमेल कॉन्टैक्ट्स हमारे सर्वर पर जाँचे जाते हैं और सहेजे नहीं जाते। केवल ClanDeck पर मौजूद लोग दिखते हैं।', conPick: 'फ़ोन कॉन्टैक्ट्स से चुनें', conFile: 'कॉन्टैक्ट्स फ़ाइल अपलोड करें', conHelp: 'Gmail: contacts.google.com → Export → Google CSV। फ़ोन या Outlook: .vcf या .csv फ़ाइल एक्सपोर्ट करें।', conFound: 'कॉन्टैक्ट्स ClanDeck पर हैं', conNone: 'इनमें से कोई अभी ClanDeck पर नहीं है।', conBad: 'वह फ़ाइल पढ़ी नहीं जा सकी।', findPeople: 'लोगों को खोजें', findT: 'अपने परिवार और दोस्तों को खोजें', findHint: 'ऊपर की सर्च बार में नाम लिखें, फिर उनके परिवार या दोस्तों में जुड़ने का अनुरोध भेजें। उनके स्वीकार करने तक कुछ नहीं जुड़ेगा।', findPh: 'नाम, मोबाइल या ईमेल', findGo: 'खोजें', findNone: 'कोई नहीं मिला। वर्तनी जाँचें, या उनका मोबाइल/ईमेल आज़माएँ।', iAm: 'मैं उनका…', relFather: 'पिता', relMother: 'माता', relSpouse: 'पति / पत्नी', relSibling: 'भाई / बहन', relChild: 'बेटा / बेटी', sendFam: 'परिवार में जुड़ने का अनुरोध', sendFriend: 'दोस्त बनने का अनुरोध', reqSent: 'अनुरोध भेजा गया', reqFail: 'भेज नहीं सका', wantsFam: 'आपके परिवार में जुड़ना चाहते हैं, आपके', wantsFriend: 'आपके दोस्त बनना चाहते हैं', addTo: 'ग्रुप में जोड़ें', changeCover: 'कवर फ़ोटो बदलें', newsCredit: 'सुर्खियाँ:', newsOpen: 'प्रकाशक की साइट पर पढ़ने के लिए सुर्खी पर टैप करें।', newsLoading: 'सुर्खियाँ लोड हो रही हैं…', newsDown: 'अभी समाचार उपलब्ध नहीं है।', newsOld: 'पिछली मिली सुर्खियाँ दिखा रहे हैं।', edit: 'बदलें', save: 'सहेजें', cancel: 'रद्द करें', saving: 'सहेज रहे हैं…', changePhoto: 'फ़ोटो बदलें', waiting: 'आपका इंतज़ार', nothing: 'अभी आपका कुछ इंतज़ार नहीं कर रहा', waitingN: 'आपका इंतज़ार कर रहे हैं', myGroups: 'मेरे ग्रुप', newsT: 'समाचार कोना', bio: 'संक्षिप्त परिचय', noBio: 'अपने बारे में कुछ पंक्तियाँ जोड़ें', male: 'पुरुष', female: 'महिला', pub: 'सार्वजनिक', priv: 'निजी', saveFail: 'सहेज नहीं सके', points: 'पॉइंट', cards: 'डेक में कार्ड', card: 'डेक में कार्ड', family: 'परिवार के सदस्य', groups: 'ग्रुप', openChats: 'चैट खोलें', editProfile: 'प्रोफ़ाइल बदलें', about: 'परिचय', userId: 'यूज़र आईडी', name: 'नाम', nick: 'उपनाम', visibility: 'दृश्यता', gender: 'लिंग', born: 'जन्म', status: 'स्थिति', location: 'स्थान', living: 'जीवित', passed: 'स्वर्गवासी', photos: 'फ़ोटो और वीडियो', news: 'समाचार कोना', scrap: 'स्क्रैप वॉल', soon: 'जल्द आ रहा है', hidden: 'छिपा हुआ', language: 'भाषा', member: 'क्लैनडेक सदस्य', added: 'रिश्तेदार या दोस्त ने जोड़ा', publicNote: 'कार्ड और पॉइंट सभी देख सकते हैं' },
 };
 function useLang() {
   const [lang, setLangState] = useState(() => { try { const v = localStorage.getItem('clandeck_lang'); return STR[v] ? v : 'en'; } catch { return 'en'; } });
@@ -1122,6 +1122,70 @@ function NewsCorner({ T }) {
   );
 }
 
+
+// ================= DRAG-AND-ZOOM EDITOR for the cover and the profile photo =================
+// Shows the picture inside a frame of the final shape. Drag to move, slider / wheel / pinch buttons to zoom. Save cuts exactly what is inside the frame.
+function CropModal({ src, aspect, outW, title, hint, zoomLabel, saveLabel, cancelLabel, onSave, onCancel }) {
+  const [img, setImg] = useState(null);
+  const fw = Math.min(aspect >= 3 ? 640 : 340, Math.round((typeof window !== 'undefined' ? window.innerWidth : 600) * 0.88));
+  const fh = Math.round(fw / aspect);
+  const [z, setZ] = useState(1);
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  const frameRef = useRef(null);
+  const drag = useRef(null);
+  const st = useRef({});
+  useEffect(() => { let dead = false; loadImg(src).then((i) => { if (!dead) setImg(i); }).catch(() => { if (!dead) onCancel(); }); return () => { dead = true; }; }, [src]); // eslint-disable-line
+  const s0 = img ? Math.max(fw / img.width, fh / img.height) : 1;
+  const clampOff = (o, zz) => { const sc = s0 * zz; return { x: Math.min(0, Math.max(fw - img.width * sc, o.x)), y: Math.min(0, Math.max(fh - img.height * sc, o.y)) }; };
+  useEffect(() => { if (img) setOff({ x: (fw - img.width * s0) / 2, y: (fh - img.height * s0) / 2 }); }, [img]); // eslint-disable-line
+  const setZoom = (nz0) => {
+    if (!img) return;
+    const nz = Math.min(4, Math.max(1, nz0)); const sc = s0 * st.current.z, ns = s0 * nz;
+    const o = { x: fw / 2 - (fw / 2 - st.current.off.x) * ns / sc, y: fh / 2 - (fh / 2 - st.current.off.y) * ns / sc };
+    setZ(nz); setOff(clampOff(o, nz));
+  };
+  st.current = { z, off, setZoom };
+  useEffect(() => {   // wheel needs a non-passive listener so the page behind does not scroll
+    const el = frameRef.current; if (!el) return undefined;
+    const w = (e) => { e.preventDefault(); st.current.setZoom(st.current.z - e.deltaY * 0.002); };
+    el.addEventListener('wheel', w, { passive: false });
+    return () => el.removeEventListener('wheel', w);
+  }, [img]);
+  useEffect(() => { const k = (e) => { if (e.key === 'Escape') onCancel(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onCancel]);
+  const down = (e) => { if (!img) return; drag.current = { x: e.clientX, y: e.clientY, ox: off.x, oy: off.y }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ } };
+  const move = (e) => { const d = drag.current; if (!d) return; setOff(clampOff({ x: d.ox + e.clientX - d.x, y: d.oy + e.clientY - d.y }, z)); };
+  const up = () => { drag.current = null; };
+  const save = () => {
+    const sc = s0 * z, W = Math.min(outW, Math.round(fw * 4)), H = Math.round(W / aspect);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d'); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, -off.x / sc, -off.y / sc, fw / sc, fh / sc, 0, 0, W, H);
+    onSave(c.toDataURL('image/jpeg', aspect === 1 ? 0.8 : 0.85));
+  };
+  const b = { padding: '8px 18px', borderRadius: 20, border: 'none', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' };
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(20,16,10,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12, overscrollBehavior: 'contain' }}>
+      <div style={{ background: '#fffefb', borderRadius: 18, padding: 18, maxWidth: '96vw', boxShadow: '0 20px 60px rgba(0,0,0,.4)' }}>
+        <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>{title}</div>
+        <div style={{ fontSize: 12, color: '#777', marginBottom: 10 }}>{hint}</div>
+        <div ref={frameRef} data-testid="crop-frame" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+          style={{ width: fw, height: fh, position: 'relative', overflow: 'hidden', background: '#eadcc0', borderRadius: aspect === 1 ? 22 : 10, border: '2px solid #fff', outline: '1px solid #d8c5a3', cursor: 'grab', touchAction: 'none', userSelect: 'none', margin: '0 auto' }}>
+          {img && <img src={src} alt="" draggable={false} style={{ position: 'absolute', left: off.x, top: off.y, width: img.width * s0 * z, height: img.height * s0 * z, maxWidth: 'none', pointerEvents: 'none' }} />}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '12px auto 0', width: fw }}>
+          <button type="button" aria-label="-" onClick={() => setZoom(z - 0.2)} style={{ ...b, padding: '4px 12px', background: '#f3ead8', color: '#111' }}>−</button>
+          <input type="range" aria-label={zoomLabel} min="1" max="4" step="0.02" value={z} onChange={(e) => setZoom(Number(e.target.value))} style={{ flex: 1 }} />
+          <button type="button" aria-label="+" onClick={() => setZoom(z + 0.2)} style={{ ...b, padding: '4px 12px', background: '#f3ead8', color: '#111' }}>+</button>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
+          <button type="button" onClick={onCancel} style={{ ...b, background: '#fff', color: '#111', border: '1px solid #d8c5a3' }}>{cancelLabel}</button>
+          <button type="button" onClick={save} disabled={!img} style={{ ...b, background: '#111', color: '#fff' }}>{saveLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // small helpers for a new profile photo: a square, centred crop at 600px, and the original shrunk to 1600px
 const readAsDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('Could not read the photo')); r.readAsDataURL(file); });
 const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That file is not a picture')); i.src = src; });
@@ -1135,16 +1199,7 @@ const jpegOf = async (src, side, square, quality) => {
   const ctx = c.getContext('2d'); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
   return c.toDataURL('image/jpeg', quality);
 };
-const coverJpegOf = async (src) => {           // wide banner crop from the middle of the picture
-  const img = await loadImg(src);
-  const W = Math.min(1600, img.width), H = Math.round(W * 0.25);
-  let sw = img.width, sh = Math.round(img.width * 0.25);
-  if (sh > img.height) { sh = img.height; sw = Math.round(img.height * 4); }
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const ctx = c.getContext('2d'); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, W, H);
-  return c.toDataURL('image/jpeg', 0.82);
-};
+const COVER_ASPECT = 6;                 // the cover is a wide 6:1 strip; the editor and the page both use this shape
 const dateOnlyStr = (v) => (v ? String(v).split('T')[0] : '');
 
 // groups other people made and I accepted: they show up in my own profile
@@ -1302,12 +1357,14 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
   const [coverVer, setCoverVer] = useState('');
   const [coverOk, setCoverOk] = useState(true);
   useEffect(() => { setCoverOk(true); }, [viewing ? viewing.id : selfId]); // eslint-disable-line
+  const [crop, setCrop] = useState(null);     // { kind: 'cover' | 'photo', src } while the drag-and-zoom editor is open
   const changeCover = async (file) => {
     if (!file) return;
-    setPhotoBusy('Uploading…');
+    try { setCrop({ kind: 'cover', src: await readAsDataUrl(file) }); } catch (e) { setPhotoBusy(`${T.saveFail}: ${e.message}`); setTimeout(() => setPhotoBusy(''), 4000); }
+  };
+  const saveCover = async (compressed) => {
+    setCrop(null); setPhotoBusy('Uploading…');
     try {
-      const src = await readAsDataUrl(file);
-      const compressed = await coverJpegOf(src);
       const pr = await fetch(`${API_URL}/api/profile/${encodeURIComponent(selfId)}/photo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'cover', compressed }) }).then((r) => r.json());
       if (!pr || !pr.success) throw new Error((pr && pr.error) || 'Photo upload failed');
       setCoverOk(true); setCoverVer(String(Date.now())); setPhotoBusy('');
@@ -1341,10 +1398,11 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
   };
   const changePhoto = async (file) => {
     if (!file) return;
-    setPhotoBusy('Uploading…');
+    try { setCrop({ kind: 'photo', src: await readAsDataUrl(file) }); } catch (e) { setPhotoBusy(`${T.saveFail}: ${e.message}`); setTimeout(() => setPhotoBusy(''), 4000); }
+  };
+  const savePhoto = async (compressed, src) => {
+    setCrop(null); setPhotoBusy('Uploading…');
     try {
-      const src = await readAsDataUrl(file);
-      const compressed = await jpegOf(src, 600, true, 0.8);
       const original = await jpegOf(src, 1600, false, 0.9);
       const pr = await fetch(`${API_URL}/api/profile/${encodeURIComponent(selfId)}/photo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compressed, original }) }).then((r) => r.json());
       if (!pr || !pr.success) throw new Error((pr && pr.error) || 'Photo upload failed');
@@ -1501,24 +1559,27 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
         .waiting-jump { display: none; }
         @media(max-width: 1100px){ .waiting-jump { display: block; } }
         .card { background: #fffefb; border: 1px solid #e9e2d6; border-radius: 14px; padding: 18px; }
-        .deck-hero .hero-cover { height: clamp(150px, 25vw, 320px); }
-        .deck-hero .hero-name { left: 176px; right: 16px; bottom: 16px; }
-        .deck-hero .hero-avatar { left: 28px; top: -88px; width: 130px; height: 130px; }
-        .deck-hero .hero-pen { left: 128px; top: 12px; }
-        .deck-hero .hero-strip { padding: 12px 16px 12px 176px; min-height: 64px; }
+        .deck-hero .hero-cover { height: clamp(110px, 16.7vw, 260px); }
+        .deck-hero .hero-name { left: 156px; right: 16px; bottom: 12px; }
+        .deck-hero .hero-avatar { left: 24px; top: -80px; width: 112px; height: 112px; }
+        .deck-hero .hero-pen { left: 108px; top: 2px; }
+        .deck-hero .hero-strip { padding: 5px 16px 5px 156px; }
+        .deck-hero .lang-btn { height: 24px !important; padding: 0 12px !important; font-size: 11px !important; }
         @media(max-width: 700px){
-          .deck-hero .hero-name { left: 124px; bottom: 10px; }
+          .deck-hero .hero-name { left: 112px; bottom: 8px; }
           .deck-hero .hero-name h1 { font-size: 20px !important; line-height: 24px !important; }
-          .deck-hero .hero-avatar { left: 14px; top: -64px; width: 96px; height: 96px; font-size: 34px !important; }
-          .deck-hero .hero-pen { left: 78px; top: 2px; }
-          .deck-hero .hero-strip { padding: 44px 14px 12px; }
-          .deck-hero .lang-btn { padding: 0 9px !important; font-size: 11px !important; height: 28px !important; }
+          .deck-hero .hero-avatar { left: 14px; top: -58px; width: 88px; height: 88px; font-size: 34px !important; }
+          .deck-hero .hero-pen { left: 80px; top: 2px; }
+          .deck-hero .hero-strip { padding: 38px 14px 8px; }
+          .deck-hero .lang-btn { padding: 0 9px !important; font-size: 10px !important; height: 22px !important; }
         }
         @media(max-width: 1100px){ .deck-grid { grid-template-columns: 260px minmax(0, 1fr); } }
         @media(max-width: 700px){ .deck-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; } .deck-grid .ad-square { margin-left: auto; margin-right: auto; } }
       `}</style>
 
       <CommonHeader self={storedUser} page="deck" onDeck={()=>{}} onProfile={onGoProfile} onNotifications={onGoNotifications} onLogout={onLogout} onSearch={(v) => { setSearchQ(v); setSearchOpen(true); }} />
+      {crop && <CropModal src={crop.src} aspect={crop.kind === 'cover' ? COVER_ASPECT : 1} outW={crop.kind === 'cover' ? 1800 : 600} title={crop.kind === 'cover' ? T.changeCover : T.changePhoto} hint={T.dragHint} zoomLabel={T.zoom} saveLabel={T.save} cancelLabel={T.cancel}
+        onSave={(d) => (crop.kind === 'cover' ? saveCover(d) : savePhoto(d, crop.src))} onCancel={() => setCrop(null)} />}
       {groupInvite && <InviteModal invite={groupInvite} setInvite={setGroupInvite} home={{ id: storedUser?.id || storedUser?.uname, display_name: storedUser?.name || storedUser?.Name || '' }} />}
       {searchOpen && <SearchPanel T={T} q={searchQ} homeId={storedUser?.id || storedUser?.uname} onClose={() => setSearchOpen(false)}
         onPick={(r) => {
@@ -1556,7 +1617,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
         const sub = viewing ? (viewInfo && viewInfo.uname ? `@${viewInfo.uname}` : (viewing.is_claimed ? T.member : T.added)) : (privacy.showUsername !== false ? `@${storedUser?.uname || 'user'}` : '');
         const place = info && info.location ? info.location : '';
         const pill = (v, label, bg) => (
-          <span key={label} style={{background:bg, borderRadius:'999px', padding:'6px 14px', fontSize:'12px', fontWeight:600, whiteSpace:'nowrap'}}><b style={{fontSize:'14px'}}>{v}</b> <span style={{color:'#6b6358', letterSpacing:'.5px', fontSize:'10px'}}>{label}</span></span>
+          <span key={label} style={{background:bg, borderRadius:'999px', padding:'5px 14px', lineHeight:'20px', fontSize:'12px', fontWeight:600, whiteSpace:'nowrap'}}><b style={{fontSize:'14px'}}>{v}</b> <span style={{color:'#6b6358', letterSpacing:'.5px', fontSize:'10px'}}>{label}</span></span>
         );
         return (
           <section className="deck-hero" style={{margin:'12px 20px 0', background:'#fffefb', border:'1px solid #e9e2d6', borderRadius:'18px', overflow:'hidden', position:'relative'}}>
@@ -1574,7 +1635,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
                 <p style={{margin:'2px 0 0', fontSize:'13px', fontWeight:500, opacity:.95}}>{[sub, place].filter(Boolean).join('  ·  ')}</p>
               </div>
             </div>
-            <div className="hero-strip" style={{position:'relative', display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:'12px'}}>
+            <div className="hero-strip" style={{position:'relative', display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:'8px 12px'}}>
               <div className="hero-avatar" style={{position:'absolute', zIndex:2, background:'#c9ad83', color:'white', borderRadius:'22px', border:'5px solid #fff', boxShadow:'0 2px 10px rgba(0,0,0,.25)', boxSizing:'border-box', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'42px', fontWeight:600, overflow:'hidden'}}>
                 {photo
                   ? (viewing
@@ -1594,7 +1655,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
                   {pill(pts ? pts.cards : '–', pts && pts.cards === 1 ? T.card : T.cards, '#fdebc4')}
                   {!viewing && pill(treeCount === null ? '–' : treeCount, T.family, '#f3ead8')}
                   {!viewing && pill(groups.filter((g) => !g.is_default).length + joined.length, T.groups, '#f3ead8')}
-                  {!viewing && <button type="button" onClick={() => { setShowFind((v) => !v); setTimeout(() => { const el = document.getElementById('find-people'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }} style={{ padding: '6px 14px', borderRadius: 999, border: '1px dashed #c9b48a', background: showFind ? '#111' : '#fff', color: showFind ? '#fff' : '#1a1a1a', fontWeight: 600, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>+ {T.findPeople}</button>}
+                  {!viewing && <button type="button" onClick={() => { setShowFind((v) => !v); setTimeout(() => { const el = document.getElementById('find-people'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }} style={{ padding: '4px 14px', lineHeight: '20px', borderRadius: 999, border: '1px dashed #c9b48a', background: showFind ? '#111' : '#fff', color: showFind ? '#fff' : '#1a1a1a', fontWeight: 600, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>+ {T.findPeople}</button>}
               </div>
                 <div role="group" aria-label={T.language} style={{display:'flex', background:'#f3ead8', borderRadius:'999px', padding:'3px', gap:'2px'}}>
                   {LANGS.map(([code, label]) => (
