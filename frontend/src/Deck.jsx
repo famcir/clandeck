@@ -1501,9 +1501,17 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
         .waiting-jump { display: none; }
         @media(max-width: 1100px){ .waiting-jump { display: block; } }
         .card { background: #fffefb; border: 1px solid #e9e2d6; border-radius: 14px; padding: 18px; }
-        .deck-hero .hero-text, .deck-hero .hero-btns { padding-top: 52px; }
+        .deck-hero .hero-cover { height: clamp(150px, 25vw, 320px); }
+        .deck-hero .hero-name { left: 176px; right: 16px; bottom: 16px; }
+        .deck-hero .hero-avatar { left: 28px; top: -88px; width: 130px; height: 130px; }
+        .deck-hero .hero-pen { left: 128px; top: 12px; }
+        .deck-hero .hero-strip { padding: 12px 16px 12px 176px; min-height: 64px; }
         @media(max-width: 700px){
-          .deck-hero .hero-text, .deck-hero .hero-btns { padding-top: 0 !important; flex: 1 1 100% !important; }
+          .deck-hero .hero-name { left: 124px; bottom: 10px; }
+          .deck-hero .hero-name h1 { font-size: 20px !important; line-height: 24px !important; }
+          .deck-hero .hero-avatar { left: 14px; top: -64px; width: 96px; height: 96px; font-size: 34px !important; }
+          .deck-hero .hero-pen { left: 78px; top: 2px; }
+          .deck-hero .hero-strip { padding: 44px 14px 12px; }
           .deck-hero .lang-btn { padding: 0 9px !important; font-size: 11px !important; height: 28px !important; }
         }
         @media(max-width: 1100px){ .deck-grid { grid-template-columns: 260px minmax(0, 1fr); } }
@@ -1552,7 +1560,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
         );
         return (
           <section className="deck-hero" style={{margin:'12px 20px 0', background:'#fffefb', border:'1px solid #e9e2d6', borderRadius:'18px', overflow:'hidden', position:'relative'}}>
-            <div style={{height:'96px', background:'#eadcc0', position:'relative', overflow:'hidden'}}>
+            <div className="hero-cover" style={{background:'#eadcc0', position:'relative', overflow:'hidden'}}>
               {coverOk && <img key={(viewing ? viewing.id : selfId) + coverVer} src={`${API_URL}/api/photos/${encodeURIComponent(viewing ? viewing.id : selfId)}/cover.jpg${coverVer ? `?v=${coverVer}` : ''}`} alt="" onError={() => setCoverOk(false)} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover'}} />}
               {!viewing && (
                 <label title={T.changeCover} aria-label={T.changeCover} style={{position:'absolute', right:'12px', top:'12px', width:'34px', height:'34px', borderRadius:'50%', background:'#fff', border:'1px solid #d8c5a3', color:'#1f1a14', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', boxShadow:'0 1px 4px rgba(0,0,0,.15)'}}>
@@ -1560,9 +1568,14 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
                   <input type="file" accept="image/*" onChange={(e) => { changeCover(e.target.files && e.target.files[0]); e.target.value = ''; }} style={{display:'none'}} />
                 </label>
               )}
+              <div aria-hidden="true" style={{position:'absolute', left:0, right:0, bottom:0, height:'55%', background:'linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,0))', pointerEvents:'none'}} />
+              <div className="hero-name" style={{position:'absolute', color:'#fff', textShadow:'0 1px 6px rgba(0,0,0,.6)', minWidth:0}}>
+                <h1 style={{margin:0, fontWeight:700, fontSize:'28px', lineHeight:'32px', wordBreak:'break-word'}}>{shownName}{nick && <span style={{fontWeight:400, fontSize:'15px', opacity:.9}}> ({nick})</span>}</h1>
+                <p style={{margin:'2px 0 0', fontSize:'13px', fontWeight:500, opacity:.95}}>{[sub, place].filter(Boolean).join('  ·  ')}</p>
+              </div>
             </div>
-            <div style={{padding:'0 20px 18px', display:'flex', flexWrap:'wrap', gap:'16px', alignItems:'flex-end', marginTop:'-48px'}}>
-              <div style={{width:'112px', height:'112px', background:'#c9ad83', color:'white', borderRadius:'22px', border:'4px solid #fff', boxSizing:'border-box', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'42px', fontWeight:600, overflow:'hidden', flexShrink:0}}>
+            <div className="hero-strip" style={{position:'relative', display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:'12px'}}>
+              <div className="hero-avatar" style={{position:'absolute', zIndex:2, background:'#c9ad83', color:'white', borderRadius:'22px', border:'5px solid #fff', boxShadow:'0 2px 10px rgba(0,0,0,.25)', boxSizing:'border-box', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'42px', fontWeight:600, overflow:'hidden'}}>
                 {photo
                   ? (viewing
                     ? <img src={photo} alt={shownName} style={{width:'100%', height:'100%', objectFit:'cover'}} />
@@ -1570,30 +1583,24 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
                   : (shownName || '?')[0].toUpperCase()}
               </div>
               {!viewing && (
-                <label title={T.changePhoto} aria-label={T.changePhoto} style={{position:'absolute', left:'104px', top:'132px', width:'34px', height:'34px', borderRadius:'50%', background:'#fff', border:'1px solid #d8c5a3', color:'#1f1a14', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', boxShadow:'0 1px 4px rgba(0,0,0,.15)'}}>
+                <label title={T.changePhoto} aria-label={T.changePhoto} className="hero-pen" style={{position:'absolute', zIndex:3, width:'34px', height:'34px', borderRadius:'50%', background:'#fff', border:'1px solid #d8c5a3', color:'#1f1a14', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', boxShadow:'0 1px 4px rgba(0,0,0,.15)'}}>
                   <PenIcon size={16} />
                   <input type="file" accept="image/*" onChange={(e) => { changePhoto(e.target.files && e.target.files[0]); e.target.value = ''; }} style={{display:'none'}} />
                 </label>
               )}
               {photoBusy && <span role="status" style={{position:'absolute', left:'20px', top:'12px', background:'#fff8e1', border:'1px solid #f1dc9a', borderRadius:12, padding:'4px 10px', fontSize:11}}>{photoBusy}</span>}
-              <div className="hero-text" style={{flex:'1 1 260px', minWidth:0}}>
-                <h1 style={{margin:0, fontWeight:600, fontSize:'22px', lineHeight:'28px', wordBreak:'break-word'}}>{shownName}{nick && <span style={{fontWeight:400, fontSize:'13px', color:'#888'}}> ({nick})</span>}</h1>
-                <p style={{margin:'2px 0 10px', fontSize:'12px', color:'#888', fontWeight:500}}>{[sub, place].filter(Boolean).join('  ·  ')}</p>
-                <div style={{display:'flex', flexWrap:'wrap', gap:'8px'}}>
+              <div style={{display:'flex', flexWrap:'wrap', gap:'8px', alignItems:'center'}}>
                   {pill(pts ? fmtPoints(pts.points) : '–', T.points, '#fdebc4')}
                   {pill(pts ? pts.cards : '–', pts && pts.cards === 1 ? T.card : T.cards, '#fdebc4')}
                   {!viewing && pill(treeCount === null ? '–' : treeCount, T.family, '#f3ead8')}
                   {!viewing && pill(groups.filter((g) => !g.is_default).length + joined.length, T.groups, '#f3ead8')}
                   {!viewing && <button type="button" onClick={() => { setShowFind((v) => !v); setTimeout(() => { const el = document.getElementById('find-people'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }} style={{ padding: '6px 14px', borderRadius: 999, border: '1px dashed #c9b48a', background: showFind ? '#111' : '#fff', color: showFind ? '#fff' : '#1a1a1a', fontWeight: 600, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>+ {T.findPeople}</button>}
-                </div>
               </div>
-              <div className="hero-btns" style={{display:'flex', alignItems:'center'}}>
                 <div role="group" aria-label={T.language} style={{display:'flex', background:'#f3ead8', borderRadius:'999px', padding:'3px', gap:'2px'}}>
                   {LANGS.map(([code, label]) => (
                     <button key={code} className="lang-btn" type="button" onClick={() => setLang(code)} aria-pressed={lang === code} style={{height:'34px', padding:'0 14px', borderRadius:'999px', border:'none', cursor:'pointer', background: lang === code ? '#1f1a14' : 'transparent', color: lang === code ? '#fff' : '#1f1a14', fontWeight:700, fontSize:'12px', fontFamily:'inherit'}}>{label}</button>
                   ))}
                 </div>
-              </div>
             </div>
           </section>
         );
