@@ -1,6 +1,6 @@
 // NOTIFICATIONS: the "waiting for you" requests (group add, family add, chat request) with Accept / Reject.
 // Moved out of server.js unchanged. Accepting a family request also pays the points (awardCard).
-module.exports = function notifications(app, { pool, groupsReady, groupHome, groupMemberOut, notifyPerson, awardCard, chatOpenDirect }) {
+module.exports = function notifications(app, { pool, groupsReady, groupHome, groupMemberOut, notifyPerson, awardCard, chatOpenDirect, familyAdd }) {
   // ---------------------------------------------------------------------------------------------
   // NOTIFICATIONS: "Sarath added you to the group Cousins / as his Sibling"  ->  Accept or Reject
   // ---------------------------------------------------------------------------------------------
@@ -50,6 +50,34 @@ module.exports = function notifications(app, { pool, groupsReady, groupHome, gro
       } else if (n.kind === 'family_add') {
         about = `as their ${n.relation_type || 'relative'}`;
         if (accept && n.from_profile_id) { try { await awardCard(pool, n.from_profile_id, home.id, n.relation_type); } catch (e) { console.error('points award:', e.message); } }
+      } else if (n.kind === 'join_family' || n.kind === 'join_friend') {
+        // someone asked to join me. Only now, after my Accept, is the link made.
+        const who = n.from_profile_id;
+        const [wp] = await pool.query(`SELECT id, display_name FROM profiles WHERE id = ? LIMIT 1`, [who]);
+        if (!wp.length) return res.status(404).json({ success: false, error: 'That person no longer exists' });
+        if (n.kind === 'join_family') {
+          about = `as your ${n.relation_type || 'relative'}`;
+          if (accept) {
+            const r = await familyAdd({ owner_profile_id: home.id, home_id: home.id, existing_profile_id: who, relation_type: n.relation_type, silent: true });
+            if (r.status !== 200 || !r.body || !r.body.success) {
+              return res.status(409).json({ success: false, error: (r.body && r.body.error) || 'Could not add them to the family', stays_waiting: true });   // request stays waiting
+            }
+            try { await awardCard(pool, home.id, who, n.relation_type); } catch (e) { console.error('points award:', e.message); }   // I brought a new card into my deck
+          }
+        } else {
+          about = 'as your friend';
+          if (accept) {
+            const [mine] = await pool.query(`SELECT id, name FROM profile_groups WHERE owner_profile_id = ? ORDER BY is_default DESC, created_at LIMIT 100`, [home.id]);
+            const pick = mine.find((g) => g.id === String(b.group_id || '')) || mine[0];
+            if (!pick) return res.status(409).json({ success: false, error: 'Make a group first, then accept', stays_waiting: true });
+            const [have] = await pool.query(`SELECT id FROM profile_group_members WHERE group_id = ? AND profile_id = ? LIMIT 1`, [pick.id, who]);
+            if (!have.length) await pool.query(`INSERT INTO profile_group_members (id, group_id, profile_id, added_by, status) VALUES (UUID(), ?, ?, ?, 'accepted')`, [pick.id, who, home.id]);
+            about = `to the group "${pick.name}"`;
+          }
+        }
+        await pool.query(`UPDATE profile_notifications SET status = ?, responded_at = NOW() WHERE id = ?`, [accept ? 'accepted' : 'rejected', n.id]);
+        await notifyPerson(who, home.id, 'info', { message: `${home.display_name} ${accept ? 'accepted' : 'declined'} your request ${accept ? (n.kind === 'join_family' ? `to join as their ${n.relation_type}` : about) : ''}`.trim() + '.' });
+        return res.json({ success: true, accepted: accept });
       } else if (n.kind === 'chat_request') {
         if (accept && n.from_profile_id) await chatOpenDirect(n.from_profile_id, home.id);
       }

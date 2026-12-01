@@ -398,7 +398,8 @@ const { awardCard, takeBackCard } = require('./routes/points')(app, { pool, grou
 require('./routes/news')(app);
 
 // ----- NOTIFICATIONS live in routes/notifications.js (moved out of this file; behaviour unchanged) -----
-require('./routes/notifications')(app, { pool, groupsReady, groupHome, groupMemberOut, notifyPerson, awardCard, chatOpenDirect });
+require('./routes/notifications')(app, { pool, groupsReady, groupHome, groupMemberOut, notifyPerson, awardCard, chatOpenDirect, familyAdd: (b) => familyAddInternal(b) });
+require('./routes/join')(app, { pool, requireAuth, groupsReady, notifyPerson });
 
 // ----- LOGIN, ACCOUNT and SIGN-UP live in routes/auth.js -----
 require('./routes/auth')(app, { pool, groupHome, awardCard: (...a) => awardCard(...a), hashPassword, checkPassword, isExpiredTemp, signToken, crypto });
@@ -625,7 +626,7 @@ app.post('/api/profiles/invite', async (req, res) => {
   }
 });
 
-app.post('/api/profiles/family-add', async (req, res) => {
+const familyAddHandler = async (req, res) => {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -804,7 +805,7 @@ app.post('/api/profiles/family-add', async (req, res) => {
     await reconcileFamily(conn, [ownerId, newId]);
 
     await conn.commit();
-    if (existing && existing.is_claimed) {
+    if (existing && existing.is_claimed && !req.body.silent) {
       try {
         const actor = req.body.home_id ? await groupHome(String(req.body.home_id)) : null;
         const fromId = (actor && actor.id) || ownerId;
@@ -818,7 +819,14 @@ app.post('/api/profiles/family-add', async (req, res) => {
     console.error('family-add error:', e);
     if (!res.headersSent) res.status(500).json({ success: false, error: e.message });
   } finally { conn.release(); }
+};
+app.post('/api/profiles/family-add', familyAddHandler);
+// same code, called from inside the server (used when someone accepts a "join my family" request)
+const familyAddInternal = (body) => new Promise((resolve) => {
+  const res = { headersSent: false, statusCode: 200, status(c) { this.statusCode = c; return this; }, json(j) { this.headersSent = true; resolve({ status: this.statusCode, body: j }); return this; } };
+  familyAddHandler({ body }, res).catch((e) => resolve({ status: 500, body: { success: false, error: e.message } }));
 });
+
 
 // (the old open DELETE /api/profiles/:id route was removed: it let anyone delete any profile. Use /api/profiles/family-remove)
 
