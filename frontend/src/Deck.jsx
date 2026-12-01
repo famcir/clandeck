@@ -785,8 +785,9 @@ function GroupsCard({ groups, homeId, ownerId, onChange, onOpen, onInvite }) {
 
 
 // ================= HEADER SEARCH RESULTS =================
-function SearchPanel({ q, homeId, onPick, onClose }) {
+function SearchPanel({ q, homeId, onPick, onClose, T }) {
   const [rows, setRows] = useState(null);   // null = loading
+  const [sent, setSent] = useSentRequests();
   const term = q.trim();
   useEffect(() => {
     if (term.length < 2) { setRows([]); return undefined; }
@@ -822,14 +823,17 @@ function SearchPanel({ q, homeId, onPick, onClose }) {
         {rows === null && <div style={{ padding: 12, fontSize: 12, color: '#8a7a65' }}>Searching...</div>}
         {rows && rows.length === 0 && <div style={{ padding: 12, fontSize: 12, color: '#8a7a65' }}>Nobody found.</div>}
         {rows && rows.map((r) => (
-          <button key={r.person.id} type="button" onClick={() => onPick(r)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', border: 'none', background: 'none', borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}>
-            <Avatar p={r.person} size={36} />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#1a1a1a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.person.display_name}</span>
-              <span style={{ display: 'block', fontSize: 11, color: '#8a7a5c', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{how(r)}</span>
-            </span>
-            <span style={{ fontSize: 10, color: '#8a7a65', flexShrink: 0 }}>{r.kind === 'group' ? '👥' : r.kind === 'member' ? '👤' : '🌳'}</span>
-          </button>
+          <div key={r.person.id} style={{ borderRadius: 10 }}>
+            <button type="button" onClick={() => onPick(r)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', border: 'none', background: 'none', borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}>
+              <Avatar p={r.person} size={36} />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#1a1a1a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.person.display_name}</span>
+                <span style={{ display: 'block', fontSize: 11, color: '#8a7a5c', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{how(r)}</span>
+              </span>
+              <span style={{ fontSize: 10, color: '#8a7a65', flexShrink: 0 }}>{r.kind === 'group' ? '👥' : r.kind === 'member' ? '👤' : '🌳'}</span>
+            </button>
+            {r.kind === 'member' && r.person.is_claimed ? <div style={{ padding: '0 10px 10px 56px' }}><JoinActions T={T} p={r.person} sent={sent} setSent={setSent} /></div> : null}
+          </div>
         ))}
       </div>
     </>
@@ -841,9 +845,9 @@ function SearchPanel({ q, homeId, onPick, onClose }) {
 // Covers the words on this page. Other pages follow later. Malayalam and Hindi wording is a first draft for a native speaker to check.
 const LANGS = [['en', 'English'], ['ml', 'മലയാളം'], ['hi', 'हिन्दी']];
 const STR = {
-  en: { conT: 'Find from my contacts', conHint: 'Your phone or email contacts are checked on our server and are not saved. Only people who already use ClanDeck are shown.', conPick: 'Pick from phone contacts', conFile: 'Upload contacts file', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. Phone or Outlook: export a .vcf or .csv file.', conFound: 'of your contacts are on ClanDeck', conNone: 'None of those contacts are on ClanDeck yet.', conBad: 'Could not read that file.', findPeople: 'Find people', findT: 'Find your family and friends', findHint: 'Search for someone who is already on ClanDeck and ask to join their family or friends. Nothing is linked until they accept.', findPh: 'Name, mobile or email', findGo: 'Search', findNone: 'Nobody found. Check the spelling, or try their mobile or email.', iAm: 'I am their…', relFather: 'Father', relMother: 'Mother', relSpouse: 'Husband / Wife', relSibling: 'Brother / Sister', relChild: 'Son / Daughter', sendFam: 'Ask to join family', sendFriend: 'Ask to be friends', reqSent: 'Request sent', reqFail: 'Could not send', wantsFam: 'wants to join your family as your', wantsFriend: 'wants to be your friend', addTo: 'Add to group', changeCover: 'Change cover photo', newsCredit: 'Headlines from', newsOpen: 'Tap a headline to read it on the publisher\'s site.', newsLoading: 'Loading headlines…', newsDown: 'News is not available right now.', newsOld: 'Showing the last headlines we got.', edit: 'Edit', save: 'Save', cancel: 'Cancel', saving: 'Saving…', changePhoto: 'Change photo', waiting: 'Waiting for you', nothing: 'Nothing is waiting for you right now', waitingN: 'waiting for you', myGroups: 'My groups', newsT: 'News corner', bio: 'BIO', noBio: 'Add a few lines about yourself', male: 'Male', female: 'Female', pub: 'Public', priv: 'Private', saveFail: 'Could not save', points: 'POINTS', cards: 'CARDS IN DECK', card: 'CARD IN DECK', family: 'FAMILY MEMBERS', groups: 'GROUPS', openChats: 'Open chats', editProfile: 'Edit profile', about: 'ABOUT', userId: 'USER ID', name: 'NAME', nick: 'NICK NAME', visibility: 'VISIBILITY', gender: 'GENDER', born: 'BORN', status: 'STATUS', location: 'LOCATION', living: 'Living', passed: 'Passed away', photos: 'Photos and videos', news: 'News corner', scrap: 'Scrap wall', soon: 'coming soon', hidden: 'Hidden', language: 'Language', member: 'Member of ClanDeck', added: 'Added by a relative or friend', publicNote: 'Everyone can see cards and points' },
-  ml: { conT: 'എന്റെ കോൺടാക്ടുകളിൽ നിന്ന് കണ്ടെത്തുക', conHint: 'നിങ്ങളുടെ ഫോൺ/ഇമെയിൽ കോൺടാക്ടുകൾ സെർവറിൽ പരിശോധിക്കുന്നു, സൂക്ഷിക്കുന്നില്ല. ClanDeck ഉപയോഗിക്കുന്നവരെ മാത്രം കാണിക്കുന്നു.', conPick: 'ഫോൺ കോൺടാക്ടുകളിൽ നിന്ന് തിരഞ്ഞെടുക്കുക', conFile: 'കോൺടാക്ട് ഫയൽ അപ്‌ലോഡ് ചെയ്യുക', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. ഫോൺ/Outlook: .vcf അല്ലെങ്കിൽ .csv ഫയൽ എക്സ്പോർട്ട് ചെയ്യുക.', conFound: 'കോൺടാക്ടുകൾ ClanDeck-ൽ ഉണ്ട്', conNone: 'ആ കോൺടാക്ടുകളാരും ഇതുവരെ ClanDeck-ൽ ഇല്ല.', conBad: 'ആ ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.', findPeople: 'ആളുകളെ കണ്ടെത്തുക', findT: 'നിങ്ങളുടെ കുടുംബത്തെയും സുഹൃത്തുക്കളെയും കണ്ടെത്തുക', findHint: 'ClanDeck-ൽ ഉള്ള ഒരാളെ തിരഞ്ഞ് അവരുടെ കുടുംബത്തിലോ സുഹൃത്തുക്കളിലോ ചേരാൻ അഭ്യർത്ഥിക്കുക. അവർ സ്വീകരിക്കുന്നതുവരെ ഒന്നും ബന്ധിപ്പിക്കില്ല.', findPh: 'പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഇമെയിൽ', findGo: 'തിരയുക', findNone: 'ആരെയും കണ്ടില്ല. അക്ഷരത്തെറ്റ് നോക്കുക, അല്ലെങ്കിൽ മൊബൈൽ/ഇമെയിൽ നൽകുക.', iAm: 'ഞാൻ അവരുടെ…', relFather: 'അച്ഛൻ', relMother: 'അമ്മ', relSpouse: 'ഭർത്താവ് / ഭാര്യ', relSibling: 'സഹോദരൻ / സഹോദരി', relChild: 'മകൻ / മകൾ', sendFam: 'കുടുംബത്തിൽ ചേരാൻ ചോദിക്കുക', sendFriend: 'സുഹൃത്താകാൻ ചോദിക്കുക', reqSent: 'അഭ്യർത്ഥന അയച്ചു', reqFail: 'അയക്കാൻ കഴിഞ്ഞില്ല', wantsFam: 'നിങ്ങളുടെ കുടുംബത്തിൽ ചേരാൻ ആഗ്രഹിക്കുന്നു:', wantsFriend: 'നിങ്ങളുടെ സുഹൃത്താകാൻ ആഗ്രഹിക്കുന്നു', addTo: 'ഗ്രൂപ്പിൽ ചേർക്കുക', changeCover: 'കവർ ഫോട്ടോ മാറ്റുക', newsCredit: 'തലക്കെട്ടുകൾ:', newsOpen: 'പ്രസാധകരുടെ സൈറ്റിൽ വായിക്കാൻ തലക്കെട്ടിൽ തൊടുക.', newsLoading: 'തലക്കെട്ടുകൾ ലോഡ് ചെയ്യുന്നു…', newsDown: 'ഇപ്പോൾ വാർത്ത ലഭ്യമല്ല.', newsOld: 'അവസാനം ലഭിച്ച തലക്കെട്ടുകൾ കാണിക്കുന്നു.', edit: 'തിരുത്തുക', save: 'സേവ്', cancel: 'റദ്ദാക്കുക', saving: 'സേവ് ചെയ്യുന്നു…', changePhoto: 'ഫോട്ടോ മാറ്റുക', waiting: 'നിങ്ങളെ കാത്തിരിക്കുന്നത്', nothing: 'ഇപ്പോൾ ഒന്നും കാത്തിരിക്കുന്നില്ല', waitingN: 'നിങ്ങളെ കാത്തിരിക്കുന്നു', myGroups: 'എന്റെ ഗ്രൂപ്പുകൾ', newsT: 'വാർത്താ കോർണർ', bio: 'ചെറുവിവരണം', noBio: 'നിങ്ങളെക്കുറിച്ച് ചില വരികൾ ചേർക്കുക', male: 'പുരുഷൻ', female: 'സ്ത്രീ', pub: 'പൊതു', priv: 'സ്വകാര്യം', saveFail: 'സേവ് ചെയ്യാനായില്ല', points: 'പോയിന്റ്', cards: 'ഡെക്കിലെ കാർഡുകൾ', card: 'ഡെക്കിലെ കാർഡ്', family: 'കുടുംബാംഗങ്ങൾ', groups: 'ഗ്രൂപ്പുകൾ', openChats: 'ചാറ്റുകൾ തുറക്കുക', editProfile: 'പ്രൊഫൈൽ എഡിറ്റ്', about: 'വിവരങ്ങൾ', userId: 'യൂസർ ഐഡി', name: 'പേര്', nick: 'വിളിപ്പേര്', visibility: 'ദൃശ്യത', gender: 'ലിംഗം', born: 'ജനനം', status: 'നില', location: 'സ്ഥലം', living: 'ജീവിച്ചിരിക്കുന്നു', passed: 'മരണമടഞ്ഞു', photos: 'ഫോട്ടോകളും വീഡിയോകളും', news: 'വാർത്താ കോർണർ', scrap: 'സ്ക്രാപ്പ് ഭിത്തി', soon: 'ഉടൻ വരുന്നു', hidden: 'മറച്ചിരിക്കുന്നു', language: 'ഭാഷ', member: 'ക്ലാൻഡെക്ക് അംഗം', added: 'ബന്ധുവോ സുഹൃത്തോ ചേർത്തത്', publicNote: 'കാർഡുകളും പോയിന്റും എല്ലാവർക്കും കാണാം' },
-  hi: { conT: 'मेरे कॉन्टैक्ट्स से खोजें', conHint: 'आपके फ़ोन या ईमेल कॉन्टैक्ट्स हमारे सर्वर पर जाँचे जाते हैं और सहेजे नहीं जाते। केवल ClanDeck पर मौजूद लोग दिखते हैं।', conPick: 'फ़ोन कॉन्टैक्ट्स से चुनें', conFile: 'कॉन्टैक्ट्स फ़ाइल अपलोड करें', conHelp: 'Gmail: contacts.google.com → Export → Google CSV। फ़ोन या Outlook: .vcf या .csv फ़ाइल एक्सपोर्ट करें।', conFound: 'कॉन्टैक्ट्स ClanDeck पर हैं', conNone: 'इनमें से कोई अभी ClanDeck पर नहीं है।', conBad: 'वह फ़ाइल पढ़ी नहीं जा सकी।', findPeople: 'लोगों को खोजें', findT: 'अपने परिवार और दोस्तों को खोजें', findHint: 'ClanDeck पर पहले से मौजूद किसी को खोजें और उनके परिवार या दोस्तों में जुड़ने का अनुरोध भेजें। उनके स्वीकार करने तक कुछ नहीं जुड़ेगा।', findPh: 'नाम, मोबाइल या ईमेल', findGo: 'खोजें', findNone: 'कोई नहीं मिला। वर्तनी जाँचें, या उनका मोबाइल/ईमेल आज़माएँ।', iAm: 'मैं उनका…', relFather: 'पिता', relMother: 'माता', relSpouse: 'पति / पत्नी', relSibling: 'भाई / बहन', relChild: 'बेटा / बेटी', sendFam: 'परिवार में जुड़ने का अनुरोध', sendFriend: 'दोस्त बनने का अनुरोध', reqSent: 'अनुरोध भेजा गया', reqFail: 'भेज नहीं सका', wantsFam: 'आपके परिवार में जुड़ना चाहते हैं, आपके', wantsFriend: 'आपके दोस्त बनना चाहते हैं', addTo: 'ग्रुप में जोड़ें', changeCover: 'कवर फ़ोटो बदलें', newsCredit: 'सुर्खियाँ:', newsOpen: 'प्रकाशक की साइट पर पढ़ने के लिए सुर्खी पर टैप करें।', newsLoading: 'सुर्खियाँ लोड हो रही हैं…', newsDown: 'अभी समाचार उपलब्ध नहीं है।', newsOld: 'पिछली मिली सुर्खियाँ दिखा रहे हैं।', edit: 'बदलें', save: 'सहेजें', cancel: 'रद्द करें', saving: 'सहेज रहे हैं…', changePhoto: 'फ़ोटो बदलें', waiting: 'आपका इंतज़ार', nothing: 'अभी आपका कुछ इंतज़ार नहीं कर रहा', waitingN: 'आपका इंतज़ार कर रहे हैं', myGroups: 'मेरे ग्रुप', newsT: 'समाचार कोना', bio: 'संक्षिप्त परिचय', noBio: 'अपने बारे में कुछ पंक्तियाँ जोड़ें', male: 'पुरुष', female: 'महिला', pub: 'सार्वजनिक', priv: 'निजी', saveFail: 'सहेज नहीं सके', points: 'पॉइंट', cards: 'डेक में कार्ड', card: 'डेक में कार्ड', family: 'परिवार के सदस्य', groups: 'ग्रुप', openChats: 'चैट खोलें', editProfile: 'प्रोफ़ाइल बदलें', about: 'परिचय', userId: 'यूज़र आईडी', name: 'नाम', nick: 'उपनाम', visibility: 'दृश्यता', gender: 'लिंग', born: 'जन्म', status: 'स्थिति', location: 'स्थान', living: 'जीवित', passed: 'स्वर्गवासी', photos: 'फ़ोटो और वीडियो', news: 'समाचार कोना', scrap: 'स्क्रैप वॉल', soon: 'जल्द आ रहा है', hidden: 'छिपा हुआ', language: 'भाषा', member: 'क्लैनडेक सदस्य', added: 'रिश्तेदार या दोस्त ने जोड़ा', publicNote: 'कार्ड और पॉइंट सभी देख सकते हैं' },
+  en: { conT: 'Find from my contacts', conHint: 'Your phone or email contacts are checked on our server and are not saved. Only people who already use ClanDeck are shown.', conPick: 'Pick from phone contacts', conFile: 'Upload contacts file', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. Phone or Outlook: export a .vcf or .csv file.', conFound: 'of your contacts are on ClanDeck', conNone: 'None of those contacts are on ClanDeck yet.', conBad: 'Could not read that file.', findPeople: 'Find people', findT: 'Find your family and friends', findHint: 'Type a name in the search bar at the top, then ask to join their family or friends. Nothing is linked until they accept.', findPh: 'Name, mobile or email', findGo: 'Search', findNone: 'Nobody found. Check the spelling, or try their mobile or email.', iAm: 'I am their…', relFather: 'Father', relMother: 'Mother', relSpouse: 'Husband / Wife', relSibling: 'Brother / Sister', relChild: 'Son / Daughter', sendFam: 'Ask to join family', sendFriend: 'Ask to be friends', reqSent: 'Request sent', reqFail: 'Could not send', wantsFam: 'wants to join your family as your', wantsFriend: 'wants to be your friend', addTo: 'Add to group', changeCover: 'Change cover photo', newsCredit: 'Headlines from', newsOpen: 'Tap a headline to read it on the publisher\'s site.', newsLoading: 'Loading headlines…', newsDown: 'News is not available right now.', newsOld: 'Showing the last headlines we got.', edit: 'Edit', save: 'Save', cancel: 'Cancel', saving: 'Saving…', changePhoto: 'Change photo', waiting: 'Waiting for you', nothing: 'Nothing is waiting for you right now', waitingN: 'waiting for you', myGroups: 'My groups', newsT: 'News corner', bio: 'BIO', noBio: 'Add a few lines about yourself', male: 'Male', female: 'Female', pub: 'Public', priv: 'Private', saveFail: 'Could not save', points: 'POINTS', cards: 'CARDS IN DECK', card: 'CARD IN DECK', family: 'FAMILY MEMBERS', groups: 'GROUPS', openChats: 'Open chats', editProfile: 'Edit profile', about: 'ABOUT', userId: 'USER ID', name: 'NAME', nick: 'NICK NAME', visibility: 'VISIBILITY', gender: 'GENDER', born: 'BORN', status: 'STATUS', location: 'LOCATION', living: 'Living', passed: 'Passed away', photos: 'Photos and videos', news: 'News corner', scrap: 'Scrap wall', soon: 'coming soon', hidden: 'Hidden', language: 'Language', member: 'Member of ClanDeck', added: 'Added by a relative or friend', publicNote: 'Everyone can see cards and points' },
+  ml: { conT: 'എന്റെ കോൺടാക്ടുകളിൽ നിന്ന് കണ്ടെത്തുക', conHint: 'നിങ്ങളുടെ ഫോൺ/ഇമെയിൽ കോൺടാക്ടുകൾ സെർവറിൽ പരിശോധിക്കുന്നു, സൂക്ഷിക്കുന്നില്ല. ClanDeck ഉപയോഗിക്കുന്നവരെ മാത്രം കാണിക്കുന്നു.', conPick: 'ഫോൺ കോൺടാക്ടുകളിൽ നിന്ന് തിരഞ്ഞെടുക്കുക', conFile: 'കോൺടാക്ട് ഫയൽ അപ്‌ലോഡ് ചെയ്യുക', conHelp: 'Gmail: contacts.google.com → Export → Google CSV. ഫോൺ/Outlook: .vcf അല്ലെങ്കിൽ .csv ഫയൽ എക്സ്പോർട്ട് ചെയ്യുക.', conFound: 'കോൺടാക്ടുകൾ ClanDeck-ൽ ഉണ്ട്', conNone: 'ആ കോൺടാക്ടുകളാരും ഇതുവരെ ClanDeck-ൽ ഇല്ല.', conBad: 'ആ ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.', findPeople: 'ആളുകളെ കണ്ടെത്തുക', findT: 'നിങ്ങളുടെ കുടുംബത്തെയും സുഹൃത്തുക്കളെയും കണ്ടെത്തുക', findHint: 'മുകളിലെ സെർച്ച് ബാറിൽ പേര് ടൈപ്പ് ചെയ്ത് അവരുടെ കുടുംബത്തിലോ സുഹൃത്തുക്കളിലോ ചേരാൻ അഭ്യർത്ഥിക്കുക. അവർ സ്വീകരിക്കുന്നതുവരെ ഒന്നും ബന്ധിപ്പിക്കില്ല.', findPh: 'പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഇമെയിൽ', findGo: 'തിരയുക', findNone: 'ആരെയും കണ്ടില്ല. അക്ഷരത്തെറ്റ് നോക്കുക, അല്ലെങ്കിൽ മൊബൈൽ/ഇമെയിൽ നൽകുക.', iAm: 'ഞാൻ അവരുടെ…', relFather: 'അച്ഛൻ', relMother: 'അമ്മ', relSpouse: 'ഭർത്താവ് / ഭാര്യ', relSibling: 'സഹോദരൻ / സഹോദരി', relChild: 'മകൻ / മകൾ', sendFam: 'കുടുംബത്തിൽ ചേരാൻ ചോദിക്കുക', sendFriend: 'സുഹൃത്താകാൻ ചോദിക്കുക', reqSent: 'അഭ്യർത്ഥന അയച്ചു', reqFail: 'അയക്കാൻ കഴിഞ്ഞില്ല', wantsFam: 'നിങ്ങളുടെ കുടുംബത്തിൽ ചേരാൻ ആഗ്രഹിക്കുന്നു:', wantsFriend: 'നിങ്ങളുടെ സുഹൃത്താകാൻ ആഗ്രഹിക്കുന്നു', addTo: 'ഗ്രൂപ്പിൽ ചേർക്കുക', changeCover: 'കവർ ഫോട്ടോ മാറ്റുക', newsCredit: 'തലക്കെട്ടുകൾ:', newsOpen: 'പ്രസാധകരുടെ സൈറ്റിൽ വായിക്കാൻ തലക്കെട്ടിൽ തൊടുക.', newsLoading: 'തലക്കെട്ടുകൾ ലോഡ് ചെയ്യുന്നു…', newsDown: 'ഇപ്പോൾ വാർത്ത ലഭ്യമല്ല.', newsOld: 'അവസാനം ലഭിച്ച തലക്കെട്ടുകൾ കാണിക്കുന്നു.', edit: 'തിരുത്തുക', save: 'സേവ്', cancel: 'റദ്ദാക്കുക', saving: 'സേവ് ചെയ്യുന്നു…', changePhoto: 'ഫോട്ടോ മാറ്റുക', waiting: 'നിങ്ങളെ കാത്തിരിക്കുന്നത്', nothing: 'ഇപ്പോൾ ഒന്നും കാത്തിരിക്കുന്നില്ല', waitingN: 'നിങ്ങളെ കാത്തിരിക്കുന്നു', myGroups: 'എന്റെ ഗ്രൂപ്പുകൾ', newsT: 'വാർത്താ കോർണർ', bio: 'ചെറുവിവരണം', noBio: 'നിങ്ങളെക്കുറിച്ച് ചില വരികൾ ചേർക്കുക', male: 'പുരുഷൻ', female: 'സ്ത്രീ', pub: 'പൊതു', priv: 'സ്വകാര്യം', saveFail: 'സേവ് ചെയ്യാനായില്ല', points: 'പോയിന്റ്', cards: 'ഡെക്കിലെ കാർഡുകൾ', card: 'ഡെക്കിലെ കാർഡ്', family: 'കുടുംബാംഗങ്ങൾ', groups: 'ഗ്രൂപ്പുകൾ', openChats: 'ചാറ്റുകൾ തുറക്കുക', editProfile: 'പ്രൊഫൈൽ എഡിറ്റ്', about: 'വിവരങ്ങൾ', userId: 'യൂസർ ഐഡി', name: 'പേര്', nick: 'വിളിപ്പേര്', visibility: 'ദൃശ്യത', gender: 'ലിംഗം', born: 'ജനനം', status: 'നില', location: 'സ്ഥലം', living: 'ജീവിച്ചിരിക്കുന്നു', passed: 'മരണമടഞ്ഞു', photos: 'ഫോട്ടോകളും വീഡിയോകളും', news: 'വാർത്താ കോർണർ', scrap: 'സ്ക്രാപ്പ് ഭിത്തി', soon: 'ഉടൻ വരുന്നു', hidden: 'മറച്ചിരിക്കുന്നു', language: 'ഭാഷ', member: 'ക്ലാൻഡെക്ക് അംഗം', added: 'ബന്ധുവോ സുഹൃത്തോ ചേർത്തത്', publicNote: 'കാർഡുകളും പോയിന്റും എല്ലാവർക്കും കാണാം' },
+  hi: { conT: 'मेरे कॉन्टैक्ट्स से खोजें', conHint: 'आपके फ़ोन या ईमेल कॉन्टैक्ट्स हमारे सर्वर पर जाँचे जाते हैं और सहेजे नहीं जाते। केवल ClanDeck पर मौजूद लोग दिखते हैं।', conPick: 'फ़ोन कॉन्टैक्ट्स से चुनें', conFile: 'कॉन्टैक्ट्स फ़ाइल अपलोड करें', conHelp: 'Gmail: contacts.google.com → Export → Google CSV। फ़ोन या Outlook: .vcf या .csv फ़ाइल एक्सपोर्ट करें।', conFound: 'कॉन्टैक्ट्स ClanDeck पर हैं', conNone: 'इनमें से कोई अभी ClanDeck पर नहीं है।', conBad: 'वह फ़ाइल पढ़ी नहीं जा सकी।', findPeople: 'लोगों को खोजें', findT: 'अपने परिवार और दोस्तों को खोजें', findHint: 'ऊपर की सर्च बार में नाम लिखें, फिर उनके परिवार या दोस्तों में जुड़ने का अनुरोध भेजें। उनके स्वीकार करने तक कुछ नहीं जुड़ेगा।', findPh: 'नाम, मोबाइल या ईमेल', findGo: 'खोजें', findNone: 'कोई नहीं मिला। वर्तनी जाँचें, या उनका मोबाइल/ईमेल आज़माएँ।', iAm: 'मैं उनका…', relFather: 'पिता', relMother: 'माता', relSpouse: 'पति / पत्नी', relSibling: 'भाई / बहन', relChild: 'बेटा / बेटी', sendFam: 'परिवार में जुड़ने का अनुरोध', sendFriend: 'दोस्त बनने का अनुरोध', reqSent: 'अनुरोध भेजा गया', reqFail: 'भेज नहीं सका', wantsFam: 'आपके परिवार में जुड़ना चाहते हैं, आपके', wantsFriend: 'आपके दोस्त बनना चाहते हैं', addTo: 'ग्रुप में जोड़ें', changeCover: 'कवर फ़ोटो बदलें', newsCredit: 'सुर्खियाँ:', newsOpen: 'प्रकाशक की साइट पर पढ़ने के लिए सुर्खी पर टैप करें।', newsLoading: 'सुर्खियाँ लोड हो रही हैं…', newsDown: 'अभी समाचार उपलब्ध नहीं है।', newsOld: 'पिछली मिली सुर्खियाँ दिखा रहे हैं।', edit: 'बदलें', save: 'सहेजें', cancel: 'रद्द करें', saving: 'सहेज रहे हैं…', changePhoto: 'फ़ोटो बदलें', waiting: 'आपका इंतज़ार', nothing: 'अभी आपका कुछ इंतज़ार नहीं कर रहा', waitingN: 'आपका इंतज़ार कर रहे हैं', myGroups: 'मेरे ग्रुप', newsT: 'समाचार कोना', bio: 'संक्षिप्त परिचय', noBio: 'अपने बारे में कुछ पंक्तियाँ जोड़ें', male: 'पुरुष', female: 'महिला', pub: 'सार्वजनिक', priv: 'निजी', saveFail: 'सहेज नहीं सके', points: 'पॉइंट', cards: 'डेक में कार्ड', card: 'डेक में कार्ड', family: 'परिवार के सदस्य', groups: 'ग्रुप', openChats: 'चैट खोलें', editProfile: 'प्रोफ़ाइल बदलें', about: 'परिचय', userId: 'यूज़र आईडी', name: 'नाम', nick: 'उपनाम', visibility: 'दृश्यता', gender: 'लिंग', born: 'जन्म', status: 'स्थिति', location: 'स्थान', living: 'जीवित', passed: 'स्वर्गवासी', photos: 'फ़ोटो और वीडियो', news: 'समाचार कोना', scrap: 'स्क्रैप वॉल', soon: 'जल्द आ रहा है', hidden: 'छिपा हुआ', language: 'भाषा', member: 'क्लैनडेक सदस्य', added: 'रिश्तेदार या दोस्त ने जोड़ा', publicNote: 'कार्ड और पॉइंट सभी देख सकते हैं' },
 };
 function useLang() {
   const [lang, setLangState] = useState(() => { try { const v = localStorage.getItem('clandeck_lang'); return STR[v] ? v : 'en'; } catch { return 'en'; } });
@@ -911,38 +915,50 @@ function EditableRow({ label, display, value, type = 'text', options, multiline,
   );
 }
 
-// ================= FIND YOUR PEOPLE: a new person asks to join someone's family or friends =================
-function FindPeople({ T, selfId }) {
-  const [q, setQ] = useState('');
-  const [rows, setRows] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [rel, setRel] = useState({});          // chosen relation per result
+// ================= ASK TO JOIN: relation chooser + "Ask to join family" / "Ask to be friends" (used by the top search and by contacts) =================
+function useSentRequests() {
   const [sent, setSent] = useState({});        // id -> 'family' | 'friend'
-  const [msg, setMsg] = useState('');
-  const token = (() => { try { return localStorage.getItem('token') || ''; } catch { return ''; } })();
-  const auth = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
   useEffect(() => {
-    fetch(`${API_URL}/api/join/sent`, { headers: auth }).then((r) => r.json()).then((j) => {
+    const token = (() => { try { return localStorage.getItem('token') || ''; } catch { return ''; } })();
+    fetch(`${API_URL}/api/join/sent`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).then((j) => {
       if (j.success) { const m = {}; j.data.forEach((x) => { m[x.to_profile_id] = x.kind === 'join_family' ? 'family' : 'friend'; }); setSent(m); }
     }).catch(() => {});
-  }, []); // eslint-disable-line
-  const search = async (e) => {
-    if (e) e.preventDefault();
-    if (q.trim().length < 2) return;
-    setBusy(true); setMsg('');
-    try {
-      const j = await fetch(`${API_URL}/api/profiles/search?owner_profile_id=${encodeURIComponent(selfId)}&q=${encodeURIComponent(q.trim())}`).then((r) => r.json());
-      setRows(j.success ? j.data : []);
-    } catch { setRows([]); }
-    setBusy(false);
-  };
-  const send = async (p, mode) => {
+  }, []);
+  return [sent, setSent];
+}
+function JoinActions({ T, p, sent, setSent }) {
+  const [rel, setRel] = useState('Sibling');
+  const [msg, setMsg] = useState('');
+  const token = (() => { try { return localStorage.getItem('token') || ''; } catch { return ''; } })();
+  const send = async (mode) => {
     setMsg('');
     try {
-      const j = await fetch(`${API_URL}/api/join/request`, { method: 'POST', headers: auth, body: JSON.stringify({ to_profile_id: p.id, mode, relation_type: mode === 'family' ? (rel[p.id] || 'Sibling') : undefined }) }).then((r) => r.json());
+      const j = await fetch(`${API_URL}/api/join/request`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ to_profile_id: p.id, mode, relation_type: mode === 'family' ? rel : undefined }) }).then((r) => r.json());
       if (j.success) setSent((s0) => ({ ...s0, [p.id]: mode })); else setMsg(j.error || T.reqFail);
     } catch { setMsg(T.reqFail); }
   };
+  const btn = { padding: '7px 12px', borderRadius: 20, border: 'none', background: '#111', color: '#fff', fontWeight: 600, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' };
+  if (sent[p.id]) return <div style={{ fontSize: 12, color: '#2e7d32', fontWeight: 600 }}>✓ {T.reqSent}</div>;
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+        <select value={rel} onChange={(e) => setRel(e.target.value)} aria-label={T.iAm} style={{ padding: '7px 8px', border: '1px solid #d8c5a3', borderRadius: 8, fontSize: 12, fontFamily: 'inherit', background: '#fff' }}>
+          <option value="Sibling">{T.iAm} {T.relSibling}</option><option value="Father">{T.iAm} {T.relFather}</option><option value="Mother">{T.iAm} {T.relMother}</option>
+          <option value="Spouse">{T.iAm} {T.relSpouse}</option><option value="Child">{T.iAm} {T.relChild}</option>
+        </select>
+        <button type="button" onClick={() => send('family')} style={btn}>{T.sendFam}</button>
+        <button type="button" onClick={() => send('friend')} style={{ ...btn, background: '#fff', color: '#111', border: '1px solid #d8c5a3' }}>{T.sendFriend}</button>
+      </div>
+      {msg && <div style={{ marginTop: 6, fontSize: 12, color: '#b3261e' }}>{msg}</div>}
+    </div>
+  );
+}
+
+// ================= FIND YOUR PEOPLE: a new person asks to join someone's family or friends =================
+function FindPeople({ T, selfId }) {
+  const [sent, setSent] = useSentRequests();
+  const token = (() => { try { return localStorage.getItem('token') || ''; } catch { return ''; } })();
+  const auth = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
   const btn = { padding: '7px 12px', borderRadius: 20, border: 'none', background: '#111', color: '#fff', fontWeight: 600, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' };
   // ---- contacts: only numbers and emails leave the phone, never names
   const [conRows, setConRows] = useState(null);
@@ -975,40 +991,22 @@ function FindPeople({ T, selfId }) {
     } catch { setConMsg(T.conBad); }
   };
   const row = (p) => (
-          <div key={p.id} style={{ padding: '10px 12px', background: '#fbf7ee', border: '1px solid #eadcc0', borderRadius: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              {p.photo ? <img src={p.photo} alt="" style={{ width: 38, height: 38, borderRadius: 10, objectFit: 'cover' }} /> : <div style={{ width: 38, height: 38, borderRadius: 10, background: '#eadcc0' }} />}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, wordBreak: 'break-word' }}>{p.display_name}{p.nickname ? <span style={{ fontWeight: 400, color: '#888' }}> ({p.nickname})</span> : null}</div>
-                {p.location && <div style={{ fontSize: 11, color: '#888' }}>{p.location}</div>}
-              </div>
-            </div>
-            {sent[p.id] ? <div style={{ fontSize: 12, color: '#2e7d32', fontWeight: 600 }}>✓ {T.reqSent}</div> : (
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                <select value={rel[p.id] || 'Sibling'} onChange={(e) => setRel((r) => ({ ...r, [p.id]: e.target.value }))} aria-label={T.iAm} style={{ padding: '7px 8px', border: '1px solid #d8c5a3', borderRadius: 8, fontSize: 12, fontFamily: 'inherit', background: '#fff' }}>
-                  <option value="Sibling">{T.iAm} {T.relSibling}</option><option value="Father">{T.iAm} {T.relFather}</option><option value="Mother">{T.iAm} {T.relMother}</option>
-                  <option value="Spouse">{T.iAm} {T.relSpouse}</option><option value="Child">{T.iAm} {T.relChild}</option>
-                </select>
-                <button type="button" onClick={() => send(p, 'family')} style={btn}>{T.sendFam}</button>
-                <button type="button" onClick={() => send(p, 'friend')} style={{ ...btn, background: '#fff', color: '#111', border: '1px solid #d8c5a3' }}>{T.sendFriend}</button>
-              </div>
-            )}
-          </div>
+    <div key={p.id} style={{ padding: '10px 12px', background: '#fbf7ee', border: '1px solid #eadcc0', borderRadius: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        {p.photo ? <img src={p.photo} alt="" style={{ width: 38, height: 38, borderRadius: 10, objectFit: 'cover' }} /> : <div style={{ width: 38, height: 38, borderRadius: 10, background: '#eadcc0' }} />}
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontWeight: 600, fontSize: 13, wordBreak: 'break-word' }}>{p.display_name}{p.nickname ? <span style={{ fontWeight: 400, color: '#888' }}> ({p.nickname})</span> : null}</div>
+          {p.location && <div style={{ fontSize: 11, color: '#888' }}>{p.location}</div>}
+        </div>
+      </div>
+      <JoinActions T={T} p={p} sent={sent} setSent={setSent} />
+    </div>
   );
   return (
     <div id="find-people" className="card" style={{ padding: 14 }}>
       <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{T.findT}</div>
       <p style={{ margin: '0 0 10px', fontSize: 12, color: '#777', lineHeight: '17px' }}>{T.findHint}</p>
-      <form onSubmit={search} style={{ display: 'flex', gap: 6 }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.findPh} aria-label={T.findT} style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '9px 10px', border: '1px solid #d8c5a3', borderRadius: 8, fontSize: 13, fontFamily: 'inherit' }} />
-        <button type="submit" disabled={busy || q.trim().length < 2} style={btn}>{T.findGo}</button>
-      </form>
-      {msg && <p style={{ margin: '8px 0 0', fontSize: 12, color: '#b3261e' }}>{msg}</p>}
-      {rows && !rows.length && <p style={{ margin: '10px 0 0', fontSize: 12, color: '#aaa' }}>{T.findNone}</p>}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: rows && rows.length ? 10 : 0 }}>
-        {(rows || []).map(row)}
-      </div>
-      <div style={{ borderTop: '1px solid #f0e9dc', marginTop: 14, paddingTop: 12 }}>
+      <div>
         <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>{T.conT}</div>
         <p style={{ margin: '0 0 8px', fontSize: 11, color: '#777', lineHeight: '16px' }}>{T.conHint}</p>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1514,7 +1512,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
 
       <CommonHeader self={storedUser} page="deck" onDeck={()=>{}} onProfile={onGoProfile} onNotifications={onGoNotifications} onLogout={onLogout} onSearch={(v) => { setSearchQ(v); setSearchOpen(true); }} />
       {groupInvite && <InviteModal invite={groupInvite} setInvite={setGroupInvite} home={{ id: storedUser?.id || storedUser?.uname, display_name: storedUser?.name || storedUser?.Name || '' }} />}
-      {searchOpen && <SearchPanel q={searchQ} homeId={storedUser?.id || storedUser?.uname} onClose={() => setSearchOpen(false)}
+      {searchOpen && <SearchPanel T={T} q={searchQ} homeId={storedUser?.id || storedUser?.uname} onClose={() => setSearchOpen(false)}
         onPick={(r) => {
           setSearchOpen(false);
           // every search result opens that person's profile (view only); the path from me is shown above it
