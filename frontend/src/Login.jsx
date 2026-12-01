@@ -16,6 +16,10 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
   const [showPass, setShowPass] = useState(false);
   const [loginErr, setLoginErr] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
+  // "Create new account" form (anyone can join and start with an empty tree)
+  const [mode, setMode] = useState('login');
+  const [su, setSu] = useState({ name: '', gender: '', uname: '', password: '', password2: '', mobile: '', email: '' });
+  const setF = (k) => (e) => setSu((v) => ({ ...v, [k]: e.target.value }));
 
   const handleDeckLogin = async (e) => {
     e.preventDefault();
@@ -46,6 +50,33 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
     }
   };
 
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    setLoginErr("");
+    if (su.password !== su.password2) { setLoginErr('The two passwords are not the same'); return; }
+    setLoginLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: su.name.trim(), gender: su.gender, uname: su.uname.trim(), password: su.password, mobile: su.mobile.trim(), email: su.email.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.msg || 'Could not create the account');
+      CACHED_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } });
+      localStorage.setItem('userId', data.user.id);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem('token', data.token || '');
+      localStorage.setItem('uname', data.user.uname || '');
+      onLoginSuccess(data.user);
+    } catch (err) {
+      setLoginErr(err.message);
+      setLoginLoading(false);
+    }
+  };
+
+  const noAuto = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false };
+
   return (
     <div className="login-wrapper">
       <style>{`.login-wrapper, .login-wrapper * { font-family: Arial, Helvetica, sans-serif; }`}</style>
@@ -54,7 +85,7 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
         <div className="welcome-overlay">
           <div className="welcome-card">
             <div className="loader"></div>
-            <h2 style={{marginTop:'16px'}}>Loading your Deck...</h2>
+            <h2 style={{marginTop:'16px'}}>{mode === 'login' ? 'Loading your Deck...' : 'Creating your account...'}</h2>
             <p>Please wait</p>
           </div>
         </div>
@@ -70,9 +101,12 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
       <div className="form-section">
         <div className="form-container">
           <h2 className="form-title">Your Clan, In One Deck</h2>
-          <p className="form-desc">Welcome back — sign in to continue</p>
-          
+          <p className="form-desc">{mode === 'login' ? 'Welcome back — sign in to continue' : 'Create your free account — you start with an empty tree and add your family next'}</p>
+
           {loginErr && <div className="error-box">{loginErr}</div>}
+
+          {mode === 'login' ? (
+          <>
 
           <form onSubmit={handleDeckLogin}>
             <div className="form-group">
@@ -93,6 +127,31 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
               {loginLoading ? "Loading Deck..." : "Log in"}
             </button>
           </form>
+          <p className="back-link" style={{ marginTop: 14 }} onClick={() => { setLoginErr(''); setMode('signup'); }}>New to ClanDeck? Create a new account</p>
+          </>
+          ) : (
+          <form onSubmit={handleSignup}>
+            <div className="form-group"><label>FULL NAME</label>
+              <input type="text" placeholder="e.g. Anil Kumar" value={su.name} onChange={setF('name')} autoComplete="name" required /></div>
+            <div className="form-group"><label>GENDER</label>
+              <select value={su.gender} onChange={setF('gender')} required style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 14, background: '#fff' }}>
+                <option value="">Select…</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+              </select></div>
+            <div className="form-group"><label>CHOOSE A USERNAME</label>
+              <input type="text" placeholder="letters, numbers . _ -" value={su.uname} onChange={setF('uname')} autoComplete="username" {...noAuto} required /></div>
+            <div className="form-group"><label>MOBILE NUMBER</label>
+              <input type="tel" placeholder="e.g. 9876543210" value={su.mobile} onChange={setF('mobile')} autoComplete="tel" /></div>
+            <div className="form-group"><label>EMAIL (OPTIONAL IF MOBILE GIVEN)</label>
+              <input type="email" placeholder="name@example.com" value={su.email} onChange={setF('email')} autoComplete="email" {...noAuto} /></div>
+            <div className="form-group"><label>PASSWORD (6+ CHARACTERS)</label>
+              <input type={showPass ? 'text' : 'password'} value={su.password} onChange={setF('password')} autoComplete="new-password" {...noAuto} required minLength={6} /></div>
+            <div className="form-group"><label>PASSWORD AGAIN</label>
+              <input type={showPass ? 'text' : 'password'} value={su.password2} onChange={setF('password2')} autoComplete="new-password" {...noAuto} required minLength={6} />
+              <p className="back-link" style={{ marginTop: 6 }} onClick={() => setShowPass(!showPass)}>{showPass ? 'Hide passwords' : 'Show passwords'}</p></div>
+            <button type="submit" className="login-btn black-btn" disabled={loginLoading}>{loginLoading ? 'Creating…' : 'Create account'}</button>
+            <p className="back-link" style={{ marginTop: 14 }} onClick={() => { setLoginErr(''); setMode('login'); }}>← I already have an account</p>
+          </form>
+          )}
           <p className="back-link" onClick={onGoConstruction}>← Back to Construction</p>
         </div>
       </div>
