@@ -74,6 +74,9 @@ require('./routes/join')(app, { pool, requireAuth, groupsReady, notifyPerson });
 // ----- LOGIN, ACCOUNT and SIGN-UP live in routes/auth.js -----
 require('./routes/auth')(app, { pool, groupHome, awardCard: (...a) => awardCard(...a), hashPassword, checkPassword, isExpiredTemp, signToken, crypto });
 
+// ----- SCRAP WALL lives in routes/scraps.js -----
+require('./routes/scraps')(app, { pool, requireAuth, groupsReady, collectFamily, notifyPerson, groupMemberOut });
+
 // ----- SEARCH, PROFILE and ADMIN live in routes/ -----
 require('./routes/search')(app, { pool, groupsReady, groupHome, groupMemberOut, cleanPhoto });
 require('./routes/profile')(app, { pool });

@@ -9,6 +9,7 @@ import { FindPeople, SearchPanel } from './deck/Find.jsx';
 import { AdSlot, NewsCorner, WaitingCard } from './deck/Side.jsx';
 import { FamilyTree } from './deck/FamilyTree.jsx';
 import { MediaCard } from './deck/Media.jsx';
+import { ScrapWall } from './deck/ScrapWall.jsx';
 
 // ================= DECK PAGE =================
 
@@ -448,14 +449,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
               <FamilyTree key={`own${treeKey}`} userId={storedUser?.id || storedUser?.uname} onCount={setTreeCount} openReq={openReq} onViewProfile={(p, way) => { setViewing({ ...p, way }); window.scrollTo({ top: 0 }); }} />
             </div>
           ) : <div className="card" style={{textAlign:'center', padding:'40px'}}><p style={{color:'#aaa', fontSize:'13px'}}>Family Tree is hidden</p></div>}
-          <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))', gap:'12px', marginTop:'12px'}}>
-            {[T.scrap].map((t) => (
-              <div key={t} className="card" style={{minWidth:0}}>
-                <div style={{fontSize:'11px', fontWeight:600, color:'#888', letterSpacing:'1px', marginBottom:6}}>{t}</div>
-                <p style={{margin:0, fontSize:'12px', color:'#aaa'}}><i>({T.soon})</i></p>
-              </div>
-            ))}
-          </div>
+          <div style={{marginTop:'12px'}}><ScrapWall T={T} profileId={viewing ? viewing.id : selfId} /></div>
         </div>
 
         <div>
