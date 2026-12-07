@@ -77,6 +77,9 @@ require('./routes/auth')(app, { pool, groupHome, awardCard: (...a) => awardCard(
 // ----- SCRAP WALL lives in routes/scraps.js -----
 require('./routes/scraps')(app, { pool, requireAuth, groupsReady, collectFamily, notifyPerson, groupMemberOut });
 
+// ----- PAGES (groups, directory, invites by phone number, share link) live in routes/pages.js -----
+require('./routes/pages')(app, { pool, requireAuth, groupsReady, collectFamily, notifyPerson, groupMemberOut });
+
 // ----- SEARCH, PROFILE and ADMIN live in routes/ -----
 require('./routes/search')(app, { pool, groupsReady, groupHome, groupMemberOut, cleanPhoto });
 require('./routes/profile')(app, { pool });
