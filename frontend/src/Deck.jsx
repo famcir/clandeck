@@ -10,6 +10,7 @@ import { AdSlot, NewsCorner, WaitingCard } from './deck/Side.jsx';
 import { FamilyTree } from './deck/FamilyTree.jsx';
 import { MediaCard } from './deck/Media.jsx';
 import { ScrapWall } from './deck/ScrapWall.jsx';
+import { PagesCard } from './pages/PagesCard.jsx';
 
 // ================= DECK PAGE =================
 
@@ -19,7 +20,7 @@ const fmtDate = (d) => {
   return Number.isNaN(t.getTime()) ? String(d).slice(0, 10) : t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
+export default function Deck({ onGoProfile, onLogout, onGoNotifications, onGo }) {
   const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
   const [family, setFamily] = useState([]);
   const [treeCount, setTreeCount] = useState(null);    // people shown in my own tree (father, mother, brothers/sisters, partner, children)
@@ -455,6 +456,7 @@ export default function Deck({ onGoProfile, onLogout, onGoNotifications }) {
         <div>
           {!viewing && <WaitingCard notes={notes} busyId={noteBusy} onAnswer={answerNote} groups={groups} err={noteErr} onOpen={(p) => { setViewing({ ...p, way: '' }); window.scrollTo({ top: 0 }); }} T={T} />}
           {!viewing && (treeCount === 0 || showFind) && <div style={{marginTop:'16px'}}><FindPeople T={T} selfId={selfId} /></div>}
+          {!viewing && <div style={{marginTop:'16px'}}><PagesCard lang={lang} go={onGo || ((path) => { window.location.href = path; })} /></div>}
           <div style={{marginTop:'16px'}}><MediaCard T={T} profileId={viewing ? viewing.id : selfId} mine={!viewing} /></div>
           {!viewing && <div style={{marginTop:'16px'}}><NewsCorner T={T} /></div>}
           <div style={{marginTop: viewing ? 0 : '16px'}}><AdSlot kind="square" /></div>
