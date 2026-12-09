@@ -4,14 +4,18 @@
 //   * delete: the writer can delete their own scrap, the wall's owner can delete any scrap on their wall
 //   * APPROVAL: a scrap from someone else is 'waiting' (seen only by the writer and the wall's owner) until the owner picks
 //     Post public / Post private / Remove. Family (if the owner's switch is on) and people the owner marked 'always post' skip the wait.
+//   * ATTACHMENTS: one photo (resized on the phone, up to 512 KB), handwritten note (PNG, up to 300 KB), GIF (up to 256 KB) or voice note (up to 30 seconds) per scrap, kept in the same bucket;
+//     the file is shown only to people who may see that scrap
 //   * REPLIES: on a public scrap anyone who can read the wall may reply; on a private one only the writer and the owner
 //   * the owner gets one bell message per writer ("X wrote on your scrap wall"), not one per scrap
 const crypto = require('crypto');
 
-module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectFamily, notifyPerson, groupMemberOut }) {
+module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectFamily, notifyPerson, groupMemberOut, storage }) {
   const MAX_LEN = 280;
   const MAX_PER_HOUR = 20;       // per writer
   const SHOW = 100;              // newest scraps shown
+  const MAX_PHOTO = 512 * 1024, MAX_INK = 300 * 1024, MAX_GIF = 256 * 1024, MAX_VOICE = 400 * 1024, MAX_VOICE_SECONDS = 30;
+  const MAX_ATT_TOTAL = 50 * 1024 * 1024;   // per writer
 
   const ready = (async () => {
     try {
@@ -23,6 +27,7 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
         created_at DATETIME(3) NULL
       )`);
       try { await pool.query(`ALTER TABLE profile_scraps ADD COLUMN status VARCHAR(10) NOT NULL DEFAULT 'public'`); } catch { /* already there */ }
+      for (const c of ['att_kind VARCHAR(6) NULL', 'att_key VARCHAR(160) NULL', 'att_mime VARCHAR(40) NULL', 'att_bytes INT NOT NULL DEFAULT 0', 'att_seconds DECIMAL(5,1) NULL']) { try { await pool.query(`ALTER TABLE profile_scraps ADD COLUMN ${c}`); } catch { /* already there */ } }
       await pool.query(`CREATE TABLE IF NOT EXISTS scrap_replies (
         id VARCHAR(36) NOT NULL PRIMARY KEY,
         scrap_id VARCHAR(36) NOT NULL,
@@ -64,6 +69,48 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
     return !!(r[0] && r[0].is_claimed && String(r[0].visibility || 'public').toLowerCase() !== 'private');
   };
 
+  const isJpeg = (b) => b[0] === 0xff && b[1] === 0xd8;
+  const isPng = (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  const isGif = (b) => b.slice(0, 4).toString('latin1') === 'GIF8';
+  const isWebm = (b) => b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
+  const isMp4 = (b) => b.length > 12 && b.slice(4, 8).toString('latin1') === 'ftyp';
+  const isOgg = (b) => b.slice(0, 4).toString('latin1') === 'OggS';
+  // checks the attachment the phone sent: { kind: 'photo'|'gif'|'voice', data: 'data:...;base64,...', seconds }  -> { kind, buf, mime, ext, seconds } or { error }
+  const readAttachment = (a) => {
+    if (!a || typeof a !== 'object') return null;
+    const m = /^data:([a-z]+\/[a-z0-9.+-]+)(?:;codecs=[^;,]+)?;base64,([A-Za-z0-9+/=]+)$/.exec(String(a.data || ''));
+    if (!m) return { error: 'That file is not supported' };
+    const mime = m[1];
+    const buf = Buffer.from(m[2], 'base64');
+    if (!buf.length) return { error: 'That file is empty' };
+    if (a.kind === 'photo') {
+      if (mime !== 'image/jpeg' || !isJpeg(buf)) return { error: 'The picture is not valid' };
+      if (buf.length > MAX_PHOTO) return { error: 'The picture is too big. Pictures can be up to 512 KB' };
+      return { kind: 'photo', buf, mime, ext: 'jpg' };
+    }
+    if (a.kind === 'ink') {
+      if (mime !== 'image/png' || !isPng(buf)) return { error: 'The handwriting picture is not valid' };
+      if (buf.length > MAX_INK) return { error: 'The handwriting is too big. Please write a little less' };
+      return { kind: 'ink', buf, mime, ext: 'png' };
+    }
+    if (a.kind === 'gif') {
+      if (mime !== 'image/gif' || !isGif(buf)) return { error: 'That is not a GIF' };
+      if (buf.length > MAX_GIF) return { error: 'The GIF is too big. GIFs can be up to 256 KB' };
+      return { kind: 'gif', buf, mime, ext: 'gif' };
+    }
+    if (a.kind === 'voice') {
+      const ext = mime === 'audio/webm' && isWebm(buf) ? 'webm' : mime === 'audio/mp4' && isMp4(buf) ? 'm4a' : (mime === 'audio/ogg' || mime === 'application/ogg') && isOgg(buf) ? 'ogg' : '';
+      if (!ext) return { error: 'That voice note type is not supported' };
+      if (buf.length > MAX_VOICE) return { error: 'The voice note is too big. Voice notes can be up to 30 seconds' };
+      let seconds = Number(a.seconds);
+      if (!Number.isFinite(seconds) || seconds <= 0) seconds = null;
+      if (seconds !== null && seconds > MAX_VOICE_SECONDS + 1) return { error: 'Voice notes can be up to 30 seconds' };
+      return { kind: 'voice', buf, mime: ext === 'm4a' ? 'audio/mp4' : ext === 'ogg' ? 'audio/ogg' : 'audio/webm', ext, seconds };
+    }
+    return { error: 'That file is not supported' };
+  };
+  const attOut = (r) => (r.att_kind ? { kind: r.att_kind, url: `/api/scraps/file/${r.id}`, seconds: r.att_seconds === null || r.att_seconds === undefined ? null : Number(r.att_seconds) } : null);
+  const describe = (kind) => (kind === 'photo' ? 'a photo' : kind === 'ink' ? 'a handwritten note' : kind === 'gif' ? 'a GIF' : 'a voice note');
   const MAX_REPLY_SHOW = 30;
   const autoFamily = async (ownerId) => { const [r] = await pool.query(`SELECT auto_family FROM scrap_settings WHERE profile_id = ? LIMIT 1`, [ownerId]); return r.length ? !!Number(r[0].auto_family) : true; };
   const peopleById = async (ids) => {
@@ -107,7 +154,7 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
           const mineOrOwner = rel === 'owner' || r.author_profile_id === req.home.id;
           const canReply = canWrite && (r.status === 'public' || (r.status === 'private' && mineOrOwner));
           return {
-            id: r.id, body: r.body, status: r.status || 'public', created_at: iso(r.created_at), author: who(byId, r.author_profile_id),
+            id: r.id, body: r.body, attachment: attOut(r), status: r.status || 'public', created_at: iso(r.created_at), author: who(byId, r.author_profile_id),
             can_delete: mineOrOwner, is_mine: r.author_profile_id === req.home.id, can_reply: canReply, reply_count: list.length,
             replies: list.slice(-MAX_REPLY_SHOW).map((x) => ({ id: x.id, body: x.body, visibility: x.visibility || 'public', created_at: iso(x.created_at), author: who(byId, x.author_profile_id), can_delete: rel === 'owner' || x.author_profile_id === req.home.id })),
           };
@@ -129,14 +176,20 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
       const b = req.body || {};
       const wall = String(b.profile_id || req.home.id);
       const body = cleanBody(b.body);
-      if (!body) return res.status(400).json({ success: false, error: 'Write something first' });
+      const att = b.attachment ? readAttachment(b.attachment) : null;
+      if (att && att.error) return res.status(400).json({ success: false, error: att.error });
+      if (!body && !att) return res.status(400).json({ success: false, error: 'Write something first' });
       if ([...body].length > MAX_LEN) return res.status(400).json({ success: false, error: `Scraps can be up to ${MAX_LEN} letters` });
       const rel = await relationTo(req.home.id, wall);
       if (rel === 'none') return res.status(403).json({ success: false, error: 'Only family and friends can write on this wall' });
+      if (att) {
+        const [tot] = await pool.query(`SELECT COALESCE(SUM(att_bytes), 0) AS s FROM profile_scraps WHERE author_profile_id = ?`, [req.home.id]);
+        if (Number(tot[0].s) + att.buf.length > MAX_ATT_TOTAL) return res.status(400).json({ success: false, error: 'Your scrap picture space is full. Delete some old scraps first' });
+      }
       const [mine] = await pool.query(`SELECT created_at, wall_profile_id, body FROM profile_scraps WHERE author_profile_id = ? ORDER BY created_at DESC LIMIT ${MAX_PER_HOUR}`, [req.home.id]);
       const hourAgo = Date.now() - 3600 * 1000;
       if (mine.length >= MAX_PER_HOUR && new Date(iso(mine[mine.length - 1].created_at)).getTime() > hourAgo) return res.status(429).json({ success: false, error: 'You are writing very fast. Please wait a little.' });
-      if (mine[0] && mine[0].wall_profile_id === wall && mine[0].body === body && new Date(iso(mine[0].created_at)).getTime() > Date.now() - 60 * 1000) return res.status(409).json({ success: false, error: 'You just wrote that' });
+      if (!att && mine[0] && mine[0].wall_profile_id === wall && mine[0].body === body && new Date(iso(mine[0].created_at)).getTime() > Date.now() - 60 * 1000) return res.status(409).json({ success: false, error: 'You just wrote that' });
       // does it need the owner's OK?
       let status = 'public';
       if (rel !== 'owner') {
@@ -146,18 +199,21 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
       }
       const id = crypto.randomUUID();
       const t = now();
-      await pool.query(`INSERT INTO profile_scraps (id, wall_profile_id, author_profile_id, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`, [id, wall, req.home.id, body, status, t]);
+      let key = null;
+      if (att) { key = `${req.home.id}/scrap/${id}.${att.ext}`; await storage.put(key, att.buf, att.mime); }
+      await pool.query(`INSERT INTO profile_scraps (id, wall_profile_id, author_profile_id, body, status, created_at, att_kind, att_key, att_mime, att_bytes, att_seconds) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, wall, req.home.id, body, status, t, att ? att.kind : null, key, att ? att.mime : null, att ? att.buf.length : 0, att ? (att.seconds === undefined ? null : att.seconds) : null]);
       if (wall !== req.home.id) {
         try {
           if (status === 'public') {
             await pool.query(`DELETE FROM profile_notifications WHERE to_profile_id = ? AND from_profile_id = ? AND kind = 'info' AND message LIKE '%wrote on your scrap wall%'`, [wall, req.home.id]);
-            await notifyPerson(wall, req.home.id, 'info', { message: `${req.home.display_name} wrote on your scrap wall: “${preview(body)}”` });
+            await notifyPerson(wall, req.home.id, 'info', { message: body ? `${req.home.display_name} wrote on your scrap wall: “${preview(body)}”` : `${req.home.display_name} sent ${describe(att.kind)} to your scrap wall` });
           } else {
-            await notifyPerson(wall, req.home.id, 'info', { message: `${req.home.display_name} wrote on your scrap wall and it is waiting for your OK: “${preview(body)}”` });
+            await notifyPerson(wall, req.home.id, 'info', { message: body ? `${req.home.display_name} wrote on your scrap wall and it is waiting for your OK: “${preview(body)}”` : `${req.home.display_name} sent ${describe(att.kind)} to your scrap wall and it is waiting for your OK` });
           }
         } catch (e) { console.error('scrap notice:', e.message); }
       }
-      res.json({ success: true, data: { id, body, status, created_at: iso(t), author: groupMemberOut({ ...req.home, photo_compressed_url: req.home.photo_compressed_url, photo_url: req.home.photo_url }), can_delete: true, is_mine: true, can_reply: status === 'public' || rel === 'owner', reply_count: 0, replies: [] } });
+      res.json({ success: true, data: { id, body, attachment: att ? { kind: att.kind, url: `/api/scraps/file/${id}`, seconds: att.seconds === undefined ? null : att.seconds } : null, status, created_at: iso(t), author: groupMemberOut({ ...req.home, photo_compressed_url: req.home.photo_compressed_url, photo_url: req.home.photo_url }), can_delete: true, is_mine: true, can_reply: status === 'public' || rel === 'owner', reply_count: 0, replies: [] } });
     } catch (e) { console.error('scraps write:', e.message); res.status(500).json({ success: false, error: 'Could not post' }); }
   });
 
@@ -196,8 +252,32 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
       if (!s || (s.author_profile_id !== req.home.id && s.wall_profile_id !== req.home.id)) return res.status(404).json({ success: false, error: 'Not found' });
       await pool.query(`DELETE FROM scrap_replies WHERE scrap_id = ?`, [s.id]);
       await pool.query(`DELETE FROM profile_scraps WHERE id = ?`, [s.id]);
+      if (s.att_key) { try { await storage.del(s.att_key); } catch { /* already gone */ } }
       res.json({ success: true });
     } catch (e) { console.error('scraps delete:', e.message); res.status(500).json({ success: false, error: e.message }); }
+  });
+
+  // ---- the attachment itself. <img> and <audio> cannot send a header, so the login token may come as ?token=
+  app.get('/api/scraps/file/:id', requireAuth, async (req, res) => {
+    try {
+      await ready;
+      const [r] = await pool.query(`SELECT * FROM profile_scraps WHERE id = ? LIMIT 1`, [String(req.params.id || '')]);
+      const x = r[0];
+      if (!x || !x.att_key) return res.status(404).end();
+      const rel = await relationTo(req.home.id, x.wall_profile_id);
+      const st = x.status || 'public';
+      const mayRead = rel !== 'none' || await isOpen(x.wall_profile_id);
+      const seen = rel === 'owner' ? true : (mayRead && st === 'public') || x.author_profile_id === req.home.id;
+      if (!seen) return res.status(404).end();
+      const range = x.att_kind === 'voice' && /^bytes=\d*-\d*$/.test(String(req.headers.range || '')) ? String(req.headers.range) : undefined;
+      const out = await storage.get(x.att_key, range);
+      const headers = { 'Content-Type': x.att_mime, 'Cache-Control': 'private, max-age=3600', 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff' };
+      if (out.length !== undefined && out.length !== null) headers['Content-Length'] = out.length;
+      if (range && out.contentRange) { headers['Content-Range'] = out.contentRange; res.status(206); }
+      res.set(headers);
+      if (!res.get('Access-Control-Allow-Origin')) res.set('Access-Control-Allow-Origin', '*');
+      if (Buffer.isBuffer(out.body)) res.end(out.body); else out.body.pipe(res);
+    } catch (e) { res.status(404).end(); }
   });
 
   // ---- replies
