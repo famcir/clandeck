@@ -17,9 +17,9 @@ const ago = (iso) => {
 
 // words for the new parts (the older wall words still come from T). Malayalam and Hindi are a first draft for a native check.
 const W = {
-  en: { okTitle: 'Waiting for your OK', pubBtn: 'Post – everyone can see', privBtn: 'Post – only I can see', rmBtn: 'Remove', always: 'Always post {name} without asking', waiting: 'Waiting for approval', priv: 'Private – only you and {name} can see this', privMine: 'Private – only you and the wall owner can see this', removed: 'Not posted', reply: 'Reply', replies: '{n} replies', replyOne: '1 reply', writeReply: 'Write a reply…', send: 'Send', makePriv: 'Make private', makePub: 'Make public', settings: 'Wall settings', autoFam: 'Post my family’s scraps without asking', trusted: 'People I always post', noTrusted: 'No one yet. Tick “Always post” when you accept a scrap.', stop: 'Stop', hide: 'Hide', ownerNote: 'Only you can see this until you post it.', fail: 'Could not do that. Please try again.' },
-  ml: { okTitle: 'നിങ്ങളുടെ സമ്മതത്തിനായി കാത്തിരിക്കുന്നു', pubBtn: 'പോസ്റ്റ് – എല്ലാവർക്കും കാണാം', privBtn: 'പോസ്റ്റ് – എനിക്കു മാത്രം കാണാം', rmBtn: 'നീക്കം ചെയ്യുക', always: '{name} എഴുതുന്നത് ചോദിക്കാതെ പോസ്റ്റ് ചെയ്യുക', waiting: 'അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു', priv: 'സ്വകാര്യം – നിങ്ങൾക്കും {name} നും മാത്രം കാണാം', privMine: 'സ്വകാര്യം – നിങ്ങൾക്കും വാളിന്റെ ഉടമയ്ക്കും മാത്രം കാണാം', removed: 'പോസ്റ്റ് ചെയ്തില്ല', reply: 'മറുപടി', replies: '{n} മറുപടികൾ', replyOne: '1 മറുപടി', writeReply: 'മറുപടി എഴുതുക…', send: 'അയയ്ക്കുക', makePriv: 'സ്വകാര്യമാക്കുക', makePub: 'പരസ്യമാക്കുക', settings: 'വാൾ ക്രമീകരണം', autoFam: 'എന്റെ കുടുംബത്തിന്റെ സ്ക്രാപ്പുകൾ ചോദിക്കാതെ പോസ്റ്റ് ചെയ്യുക', trusted: 'ഞാൻ എപ്പോഴും പോസ്റ്റ് ചെയ്യുന്നവർ', noTrusted: 'ആരുമില്ല. സ്ക്രാപ്പ് സ്വീകരിക്കുമ്പോൾ “എപ്പോഴും പോസ്റ്റ് ചെയ്യുക” ടിക് ചെയ്യുക.', stop: 'നിർത്തുക', hide: 'മറയ്ക്കുക', ownerNote: 'നിങ്ങൾ പോസ്റ്റ് ചെയ്യുന്നതുവരെ ഇത് നിങ്ങൾക്കു മാത്രമേ കാണൂ.', fail: 'ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.' },
-  hi: { okTitle: 'आपकी मंज़ूरी का इंतज़ार', pubBtn: 'पोस्ट – सबको दिखे', privBtn: 'पोस्ट – सिर्फ़ मुझे दिखे', rmBtn: 'हटाएँ', always: '{name} को बिना पूछे पोस्ट करें', waiting: 'मंज़ूरी का इंतज़ार', priv: 'निजी – सिर्फ़ आप और {name} देख सकते हैं', privMine: 'निजी – सिर्फ़ आप और दीवार के मालिक देख सकते हैं', removed: 'पोस्ट नहीं हुआ', reply: 'जवाब', replies: '{n} जवाब', replyOne: '1 जवाब', writeReply: 'जवाब लिखें…', send: 'भेजें', makePriv: 'निजी करें', makePub: 'सबके लिए करें', settings: 'दीवार की सेटिंग', autoFam: 'मेरे परिवार के स्क्रैप बिना पूछे पोस्ट करें', trusted: 'जिन्हें मैं हमेशा पोस्ट करता/करती हूँ', noTrusted: 'अभी कोई नहीं। स्क्रैप स्वीकार करते समय “हमेशा पोस्ट करें” चुनें।', stop: 'बंद करें', hide: 'छिपाएँ', ownerNote: 'पोस्ट करने तक यह सिर्फ़ आपको दिखेगा।', fail: 'यह नहीं हो सका। फिर कोशिश करें।' },
+  en: { privMe: 'Private – only you can see this', privReply: 'Private reply', privReplyHelp: 'Only the scrap’s writer and the wall owner see it', okTitle: 'Waiting for your OK', pubBtn: 'Post – everyone can see', privBtn: 'Post – only I can see', rmBtn: 'Remove', always: 'Always post {name} without asking', waiting: 'Waiting for approval', priv: 'Private – only you and {name} can see this', privMine: 'Private – only you and the wall owner can see this', removed: 'Not posted', reply: 'Reply', replies: '{n} replies', replyOne: '1 reply', writeReply: 'Write a reply…', send: 'Send', makePriv: 'Make private', makePub: 'Make public', settings: 'Wall settings', autoFam: 'Post my family’s scraps without asking', trusted: 'People I always post', noTrusted: 'No one yet. Tick “Always post” when you accept a scrap.', stop: 'Stop', hide: 'Hide', ownerNote: 'Only you can see this until you post it.', fail: 'Could not do that. Please try again.' },
+  ml: { privMe: 'സ്വകാര്യം – നിങ്ങൾക്കു മാത്രം കാണാം', privReply: 'സ്വകാര്യ മറുപടി', privReplyHelp: 'സ്ക്രാപ്പ് എഴുതിയ ആളും വാളിന്റെ ഉടമയും മാത്രം കാണും', okTitle: 'നിങ്ങളുടെ സമ്മതത്തിനായി കാത്തിരിക്കുന്നു', pubBtn: 'പോസ്റ്റ് – എല്ലാവർക്കും കാണാം', privBtn: 'പോസ്റ്റ് – എനിക്കു മാത്രം കാണാം', rmBtn: 'നീക്കം ചെയ്യുക', always: '{name} എഴുതുന്നത് ചോദിക്കാതെ പോസ്റ്റ് ചെയ്യുക', waiting: 'അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു', priv: 'സ്വകാര്യം – നിങ്ങൾക്കും {name} നും മാത്രം കാണാം', privMine: 'സ്വകാര്യം – നിങ്ങൾക്കും വാളിന്റെ ഉടമയ്ക്കും മാത്രം കാണാം', removed: 'പോസ്റ്റ് ചെയ്തില്ല', reply: 'മറുപടി', replies: '{n} മറുപടികൾ', replyOne: '1 മറുപടി', writeReply: 'മറുപടി എഴുതുക…', send: 'അയയ്ക്കുക', makePriv: 'സ്വകാര്യമാക്കുക', makePub: 'പരസ്യമാക്കുക', settings: 'വാൾ ക്രമീകരണം', autoFam: 'എന്റെ കുടുംബത്തിന്റെ സ്ക്രാപ്പുകൾ ചോദിക്കാതെ പോസ്റ്റ് ചെയ്യുക', trusted: 'ഞാൻ എപ്പോഴും പോസ്റ്റ് ചെയ്യുന്നവർ', noTrusted: 'ആരുമില്ല. സ്ക്രാപ്പ് സ്വീകരിക്കുമ്പോൾ “എപ്പോഴും പോസ്റ്റ് ചെയ്യുക” ടിക് ചെയ്യുക.', stop: 'നിർത്തുക', hide: 'മറയ്ക്കുക', ownerNote: 'നിങ്ങൾ പോസ്റ്റ് ചെയ്യുന്നതുവരെ ഇത് നിങ്ങൾക്കു മാത്രമേ കാണൂ.', fail: 'ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കൂ.' },
+  hi: { privMe: 'निजी – सिर्फ़ आप देख सकते हैं', privReply: 'निजी जवाब', privReplyHelp: 'सिर्फ़ स्क्रैप लिखने वाला और दीवार का मालिक देखेंगे', okTitle: 'आपकी मंज़ूरी का इंतज़ार', pubBtn: 'पोस्ट – सबको दिखे', privBtn: 'पोस्ट – सिर्फ़ मुझे दिखे', rmBtn: 'हटाएँ', always: '{name} को बिना पूछे पोस्ट करें', waiting: 'मंज़ूरी का इंतज़ार', priv: 'निजी – सिर्फ़ आप और {name} देख सकते हैं', privMine: 'निजी – सिर्फ़ आप और दीवार के मालिक देख सकते हैं', removed: 'पोस्ट नहीं हुआ', reply: 'जवाब', replies: '{n} जवाब', replyOne: '1 जवाब', writeReply: 'जवाब लिखें…', send: 'भेजें', makePriv: 'निजी करें', makePub: 'सबके लिए करें', settings: 'दीवार की सेटिंग', autoFam: 'मेरे परिवार के स्क्रैप बिना पूछे पोस्ट करें', trusted: 'जिन्हें मैं हमेशा पोस्ट करता/करती हूँ', noTrusted: 'अभी कोई नहीं। स्क्रैप स्वीकार करते समय “हमेशा पोस्ट करें” चुनें।', stop: 'बंद करें', hide: 'छिपाएँ', ownerNote: 'पोस्ट करने तक यह सिर्फ़ आपको दिखेगा।', fail: 'यह नहीं हो सका। फिर कोशिश करें।' },
 };
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
 
@@ -36,6 +36,7 @@ export function ScrapWall({ T, profileId }) {
   const [askDel, setAskDel] = useState('');
   const [open, setOpen] = useState('');         // scrap whose replies are open
   const [rtext, setRtext] = useState('');
+  const [rpriv, setRpriv] = useState(false);
   const [always, setAlways] = useState({});
   const [showSet, setShowSet] = useState(false);
   const load = useCallback(async () => {
@@ -66,14 +67,19 @@ export function ScrapWall({ T, profileId }) {
   const sendReply = async (s) => {
     if (!rtext.trim()) return;
     setErr('');
-    const j = await call(`/api/scraps/${encodeURIComponent(s.id)}/replies`, 'POST', { body: rtext });
+    const j = await call(`/api/scraps/${encodeURIComponent(s.id)}/replies`, 'POST', { body: rtext, private: rpriv });
     if (!j.success) return setErr(j.error || T.sFail);
-    setRtext('');
+    setRtext(''); setRpriv(false);
     setWall((w) => ({ ...w, data: w.data.map((x) => (x.id === s.id ? { ...x, replies: [...x.replies, j.data], reply_count: x.reply_count + 1 } : x)) }));
   };
   const delReply = async (s, r) => {
     const j = await call(`/api/scraps/replies/${encodeURIComponent(r.id)}`, 'DELETE');
     if (j.success) setWall((w) => ({ ...w, data: w.data.map((x) => (x.id === s.id ? { ...x, replies: x.replies.filter((y) => y.id !== r.id), reply_count: Math.max(0, x.reply_count - 1) } : x)) })); else setErr(j.error || T.sFail);
+  };
+  const flipReply = async (s, r) => {
+    const v = r.visibility === 'private' ? 'public' : 'private';
+    const j = await call(`/api/scraps/replies/${encodeURIComponent(r.id)}`, 'PUT', { visibility: v });
+    if (j.success) setWall((w) => ({ ...w, data: w.data.map((x) => (x.id === s.id ? { ...x, replies: x.replies.map((y) => (y.id === r.id ? { ...y, visibility: v } : y)) } : x)) })); else setErr(j.error || T.sFail);
   };
   const setAuto = async (v) => { const j = await call('/api/scraps/settings', 'PUT', { auto_family: v }); if (j.success) setWall((w) => ({ ...w, settings: j.settings })); else setErr(j.error || T.sFail); };
   const untrust = async (p) => { const j = await call(`/api/scraps/trusted/${encodeURIComponent(p.id)}`, 'DELETE'); if (j.success) setWall((w) => ({ ...w, trusted: w.trusted.filter((x) => x.id !== p.id) })); };
@@ -96,7 +102,7 @@ export function ScrapWall({ T, profileId }) {
           {s.can_delete && askDel !== s.id && <button type="button" onClick={() => setAskDel(s.id)} aria-label={T.mDelQ} title={T.mDelQ} style={{ marginLeft: 'auto', border: 'none', background: 'none', color: '#999', cursor: 'pointer', fontSize: 15, lineHeight: 1, minHeight: 28 }}>🗑</button>}
         </div>
         {s.status === 'waiting' && <div style={{ fontSize: 11, color: '#8a6d00', marginTop: 2 }}>⏳ {wall.mine ? L.ownerNote : L.waiting}</div>}
-        {s.status === 'private' && <div style={{ fontSize: 11, color: '#6b5a3a', marginTop: 2 }}>🔒 {wall.mine ? fill(L.priv, { name: s.author.display_name }) : L.privMine}</div>}
+        {s.status === 'private' && <div style={{ fontSize: 11, color: '#6b5a3a', marginTop: 2 }}>🔒 {wall.mine ? (s.is_mine ? L.privMe : fill(L.priv, { name: s.author.display_name })) : L.privMine}</div>}
         {s.status === 'removed' && <div style={{ fontSize: 11, color: '#b3261e', marginTop: 2 }}>🚫 {L.removed}</div>}
         <div style={{ fontSize: 13, lineHeight: '19px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', marginTop: 2 }}>{s.body}</div>
         {askDel === s.id && (
@@ -104,7 +110,7 @@ export function ScrapWall({ T, profileId }) {
         )}
         {s.status !== 'waiting' && s.status !== 'removed' && (
           <div style={{ display: 'flex', gap: 10, marginTop: 4, flexWrap: 'wrap' }}>
-            {(s.can_reply || s.reply_count > 0) && <button type="button" onClick={() => { setOpen(open === s.id ? '' : s.id); setRtext(''); }} style={link}>💬 {open === s.id ? L.hide : s.reply_count ? (s.reply_count === 1 ? L.replyOne : fill(L.replies, { n: s.reply_count })) : L.reply}</button>}
+            {(s.can_reply || s.reply_count > 0) && <button type="button" onClick={() => { setOpen(open === s.id ? '' : s.id); setRtext(''); setRpriv(false); }} style={link}>💬 {open === s.id ? L.hide : s.reply_count ? (s.reply_count === 1 ? L.replyOne : fill(L.replies, { n: s.reply_count })) : L.reply}</button>}
             {wall.mine && <button type="button" onClick={() => decide(s, s.status === 'public' ? 'private' : 'public')} style={link}>{s.status === 'public' ? `🔒 ${L.makePriv}` : `🌐 ${L.makePub}`}</button>}
           </div>
         )}
@@ -115,15 +121,20 @@ export function ScrapWall({ T, profileId }) {
                 <Avatar p={r.author} size={24} />
                 <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: '18px' }}>
                   <b>{r.author.display_name}</b> <span style={{ fontSize: 11, color: '#999' }}>{ago(r.created_at)}</span>
+                  {r.visibility === 'private' && <span title={L.privReplyHelp} style={{ fontSize: 11, color: '#6b5a3a', marginLeft: 6 }}>🔒 {L.privReply}</span>}
+                  {r.can_delete && <button type="button" onClick={() => flipReply(s, r)} style={{ ...link, fontSize: 11, marginLeft: 6 }}>{r.visibility === 'private' ? `🌐 ${L.makePub}` : `🔒 ${L.makePriv}`}</button>}
                   {r.can_delete && <button type="button" onClick={() => delReply(s, r)} aria-label={T.mDelQ} style={{ border: 'none', background: 'none', color: '#aaa', cursor: 'pointer', fontSize: 12, marginLeft: 6 }}>🗑</button>}
                   <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{r.body}</div>
                 </div>
               </div>
             ))}
             {s.can_reply && (
-              <form onSubmit={(e) => { e.preventDefault(); sendReply(s); }} style={{ display: 'flex', gap: 6 }}>
-                <input value={rtext} onChange={(e) => setRtext(e.target.value)} placeholder={L.writeReply} aria-label={L.reply} maxLength={280} style={{ flex: 1, minWidth: 0, padding: '6px 10px', border: '1px solid #d8c5a3', borderRadius: 16, fontSize: 13, fontFamily: 'inherit' }} />
-                <button type="submit" disabled={!rtext.trim()} style={{ ...b, opacity: rtext.trim() ? 1 : 0.5 }}>{L.send}</button>
+              <form onSubmit={(e) => { e.preventDefault(); sendReply(s); }}>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <input value={rtext} onChange={(e) => setRtext(e.target.value)} placeholder={L.writeReply} aria-label={L.reply} maxLength={280} style={{ flex: 1, minWidth: 0, padding: '6px 10px', border: '1px solid #d8c5a3', borderRadius: 16, fontSize: 13, fontFamily: 'inherit' }} />
+                  <button type="submit" disabled={!rtext.trim()} style={{ ...b, opacity: rtext.trim() ? 1 : 0.5 }}>{L.send}</button>
+                </div>
+                {s.status === 'public' && <label title={L.privReplyHelp} style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, marginTop: 4, cursor: 'pointer' }}><input type="checkbox" checked={rpriv} onChange={(e) => setRpriv(e.target.checked)} style={{ width: 16, height: 16 }} />🔒 {L.privReply}</label>}
               </form>
             )}
           </div>
