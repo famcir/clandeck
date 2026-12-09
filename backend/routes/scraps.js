@@ -2,6 +2,9 @@
 //   * who may WRITE: the owner, the owner's family, and friends (people in one of the owner's groups, or who have the owner in one of theirs)
 //   * who may READ:  the same people, and also any logged-in member when the profile is Public
 //   * delete: the writer can delete their own scrap, the wall's owner can delete any scrap on their wall
+//   * APPROVAL: a scrap from someone else is 'waiting' (seen only by the writer and the wall's owner) until the owner picks
+//     Post public / Post private / Remove. Family (if the owner's switch is on) and people the owner marked 'always post' skip the wait.
+//   * REPLIES: on a public scrap anyone who can read the wall may reply; on a private one only the writer and the owner
 //   * the owner gets one bell message per writer ("X wrote on your scrap wall"), not one per scrap
 const crypto = require('crypto');
 
@@ -19,7 +22,25 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
         body VARCHAR(400) NOT NULL,
         created_at DATETIME(3) NULL
       )`);
-      for (const ix of [`CREATE INDEX idx_ps_wall ON profile_scraps (wall_profile_id)`, `CREATE INDEX idx_ps_author ON profile_scraps (author_profile_id)`]) { try { await pool.query(ix); } catch { /* already there */ } }
+      try { await pool.query(`ALTER TABLE profile_scraps ADD COLUMN status VARCHAR(10) NOT NULL DEFAULT 'public'`); } catch { /* already there */ }
+      await pool.query(`CREATE TABLE IF NOT EXISTS scrap_replies (
+        id VARCHAR(36) NOT NULL PRIMARY KEY,
+        scrap_id VARCHAR(36) NOT NULL,
+        author_profile_id VARCHAR(64) NOT NULL,
+        body VARCHAR(400) NOT NULL,
+        created_at DATETIME(3) NULL
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS scrap_trust (
+        owner_profile_id VARCHAR(64) NOT NULL,
+        writer_profile_id VARCHAR(64) NOT NULL,
+        created_at DATETIME(3) NULL,
+        PRIMARY KEY (owner_profile_id, writer_profile_id)
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS scrap_settings (
+        profile_id VARCHAR(64) NOT NULL PRIMARY KEY,
+        auto_family TINYINT NOT NULL DEFAULT 1
+      )`);
+      for (const ix of [`CREATE INDEX idx_sr_scrap ON scrap_replies (scrap_id)`, `CREATE INDEX idx_ps_wall ON profile_scraps (wall_profile_id)`, `CREATE INDEX idx_ps_author ON profile_scraps (author_profile_id)`]) { try { await pool.query(ix); } catch { /* already there */ } }
     } catch (e) { console.error('scraps table:', e.message); }
   })();
 
@@ -42,6 +63,19 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
     return !!(r[0] && r[0].is_claimed && String(r[0].visibility || 'public').toLowerCase() !== 'private');
   };
 
+  const MAX_REPLY_SHOW = 30;
+  const autoFamily = async (ownerId) => { const [r] = await pool.query(`SELECT auto_family FROM scrap_settings WHERE profile_id = ? LIMIT 1`, [ownerId]); return r.length ? !!Number(r[0].auto_family) : true; };
+  const peopleById = async (ids) => {
+    const byId = new Map();
+    ids = [...new Set(ids)];
+    if (!ids.length) return byId;
+    const [ps] = await pool.query(`SELECT id, display_name, nickname, gender, photo_compressed_url, photo_url, is_claimed, owner_user_id FROM profiles WHERE id IN (${ids.map(() => '?').join(',')})`, ids);
+    ps.forEach((p) => byId.set(p.id, groupMemberOut(p)));
+    return byId;
+  };
+  const who = (byId, id) => byId.get(id) || { id, display_name: 'Someone', photo_url: '' };
+  const preview = (t) => [...t].slice(0, 60).join('') + ([...t].length > 60 ? '…' : '');
+
   app.get('/api/scraps', requireAuth, async (req, res) => {
     try {
       await ready;
@@ -49,17 +83,37 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
       const rel = await relationTo(req.home.id, wall);
       const canWrite = rel !== 'none';
       if (!canWrite && !(await isOpen(wall))) return res.status(403).json({ success: false, error: 'That wall is private' });
-      const [rows] = await pool.query(`SELECT * FROM profile_scraps WHERE wall_profile_id = ? ORDER BY created_at DESC, id DESC LIMIT ${SHOW}`, [wall]);
-      const ids = [...new Set(rows.map((r) => r.author_profile_id))];
-      const byId = new Map();
-      if (ids.length) {
-        const [ps] = await pool.query(`SELECT id, display_name, nickname, gender, photo_compressed_url, photo_url, is_claimed, owner_user_id FROM profiles WHERE id IN (${ids.map(() => '?').join(',')})`, ids);
-        ps.forEach((p) => byId.set(p.id, groupMemberOut(p)));
+      const [rows] = rel === 'owner'
+        ? await pool.query(`SELECT * FROM profile_scraps WHERE wall_profile_id = ? AND status <> 'removed' ORDER BY created_at DESC, id DESC LIMIT ${SHOW}`, [wall])
+        : await pool.query(`SELECT * FROM profile_scraps WHERE wall_profile_id = ? AND (status = 'public' OR author_profile_id = ?) ORDER BY created_at DESC, id DESC LIMIT ${SHOW}`, [wall, req.home.id]);
+      let reps = [];
+      if (rows.length) {
+        const [rr] = await pool.query(`SELECT * FROM scrap_replies WHERE scrap_id IN (${rows.map(() => '?').join(',')}) ORDER BY created_at ASC, id ASC`, rows.map((r) => r.id));
+        reps = rr;
       }
-      res.json({
+      const byId = await peopleById([...rows.map((r) => r.author_profile_id), ...reps.map((r) => r.author_profile_id)]);
+      const repliesOf = new Map();
+      reps.forEach((r) => { if (!repliesOf.has(r.scrap_id)) repliesOf.set(r.scrap_id, []); repliesOf.get(r.scrap_id).push(r); });
+      const out = {
         success: true, can_write: canWrite, mine: rel === 'owner',
-        data: rows.map((r) => ({ id: r.id, body: r.body, created_at: iso(r.created_at), author: byId.get(r.author_profile_id) || { id: r.author_profile_id, display_name: 'Someone', photo_url: '' }, can_delete: rel === 'owner' || r.author_profile_id === req.home.id })),
-      });
+        data: rows.map((r) => {
+          const list = (repliesOf.get(r.id) || []);
+          const mineOrOwner = rel === 'owner' || r.author_profile_id === req.home.id;
+          const canReply = canWrite && (r.status === 'public' || (r.status === 'private' && mineOrOwner));
+          return {
+            id: r.id, body: r.body, status: r.status || 'public', created_at: iso(r.created_at), author: who(byId, r.author_profile_id),
+            can_delete: mineOrOwner, can_reply: canReply, reply_count: list.length,
+            replies: list.slice(-MAX_REPLY_SHOW).map((x) => ({ id: x.id, body: x.body, created_at: iso(x.created_at), author: who(byId, x.author_profile_id), can_delete: rel === 'owner' || x.author_profile_id === req.home.id })),
+          };
+        }),
+      };
+      if (rel === 'owner') {
+        out.settings = { auto_family: await autoFamily(wall) };
+        const [tr] = await pool.query(`SELECT writer_profile_id FROM scrap_trust WHERE owner_profile_id = ? ORDER BY created_at DESC`, [wall]);
+        const tb = await peopleById(tr.map((t) => t.writer_profile_id));
+        out.trusted = tr.map((t) => who(tb, t.writer_profile_id));
+      }
+      res.json(out);
     } catch (e) { console.error('scraps list:', e.message); res.status(500).json({ success: false, error: e.message }); }
   });
 
@@ -75,20 +129,57 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
       if (rel === 'none') return res.status(403).json({ success: false, error: 'Only family and friends can write on this wall' });
       const [mine] = await pool.query(`SELECT created_at, wall_profile_id, body FROM profile_scraps WHERE author_profile_id = ? ORDER BY created_at DESC LIMIT ${MAX_PER_HOUR}`, [req.home.id]);
       const hourAgo = Date.now() - 3600 * 1000;
-      if (mine.length >= MAX_PER_HOUR && new Date(iso(mine[mine.length - 1].created_at)).getTime() > hourAgo) return res.status(429).json({ success: false, error: 'You are writing very fast. Please wait a little' });
-      if (mine[0] && mine[0].wall_profile_id === wall && mine[0].body === body && new Date(iso(mine[0].created_at)).getTime() > Date.now() - 60 * 1000) return res.status(409).json({ success: false, error: 'You just wrote the same thing' });
+      if (mine.length >= MAX_PER_HOUR && new Date(iso(mine[mine.length - 1].created_at)).getTime() > hourAgo) return res.status(429).json({ success: false, error: 'You are writing very fast. Please wait a little.' });
+      if (mine[0] && mine[0].wall_profile_id === wall && mine[0].body === body && new Date(iso(mine[0].created_at)).getTime() > Date.now() - 60 * 1000) return res.status(409).json({ success: false, error: 'You just wrote that' });
+      // does it need the owner's OK?
+      let status = 'public';
+      if (rel !== 'owner') {
+        status = 'waiting';
+        if (rel === 'family' && await autoFamily(wall)) status = 'public';
+        else { const [t] = await pool.query(`SELECT 1 FROM scrap_trust WHERE owner_profile_id = ? AND writer_profile_id = ? LIMIT 1`, [wall, req.home.id]); if (t.length) status = 'public'; }
+      }
       const id = crypto.randomUUID();
       const t = now();
-      await pool.query(`INSERT INTO profile_scraps (id, wall_profile_id, author_profile_id, body, created_at) VALUES (?, ?, ?, ?, ?)`, [id, wall, req.home.id, body, t]);
+      await pool.query(`INSERT INTO profile_scraps (id, wall_profile_id, author_profile_id, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`, [id, wall, req.home.id, body, status, t]);
       if (wall !== req.home.id) {
         try {
-          await pool.query(`DELETE FROM profile_notifications WHERE to_profile_id = ? AND from_profile_id = ? AND kind = 'info' AND message LIKE '%wrote on your scrap wall%'`, [wall, req.home.id]);
-          const preview = [...body].slice(0, 60).join('') + ([...body].length > 60 ? '…' : '');
-          await notifyPerson(wall, req.home.id, 'info', { message: `${req.home.display_name} wrote on your scrap wall: “${preview}”` });
+          if (status === 'public') {
+            await pool.query(`DELETE FROM profile_notifications WHERE to_profile_id = ? AND from_profile_id = ? AND kind = 'info' AND message LIKE '%wrote on your scrap wall%'`, [wall, req.home.id]);
+            await notifyPerson(wall, req.home.id, 'info', { message: `${req.home.display_name} wrote on your scrap wall: “${preview(body)}”` });
+          } else {
+            await notifyPerson(wall, req.home.id, 'info', { message: `${req.home.display_name} wrote on your scrap wall and it is waiting for your OK: “${preview(body)}”` });
+          }
         } catch (e) { console.error('scrap notice:', e.message); }
       }
-      res.json({ success: true, data: { id, body, created_at: iso(t), author: groupMemberOut({ ...req.home, photo_compressed_url: req.home.photo_compressed_url, photo_url: req.home.photo_url }), can_delete: true } });
+      res.json({ success: true, data: { id, body, status, created_at: iso(t), author: groupMemberOut({ ...req.home, photo_compressed_url: req.home.photo_compressed_url, photo_url: req.home.photo_url }), can_delete: true, can_reply: status === 'public' || rel === 'owner', reply_count: 0, replies: [] } });
     } catch (e) { console.error('scraps write:', e.message); res.status(500).json({ success: false, error: 'Could not post' }); }
+  });
+
+  // the wall's owner decides: { action: 'public' | 'private' | 'remove', always: true }  (always = from now on post this person's scraps without asking)
+  app.post('/api/scraps/:id/decide', requireAuth, async (req, res) => {
+    try {
+      await ready;
+      const [r] = await pool.query(`SELECT * FROM profile_scraps WHERE id = ? LIMIT 1`, [String(req.params.id || '')]);
+      const s = r[0];
+      if (!s || s.wall_profile_id !== req.home.id) return res.status(404).json({ success: false, error: 'Not found' });
+      const action = String((req.body || {}).action || '');
+      if (!['public', 'private', 'remove'].includes(action)) return res.status(400).json({ success: false, error: 'Choose public, private or remove' });
+      const was = s.status || 'public';
+      if (was === 'removed') return res.status(404).json({ success: false, error: 'Not found' });
+      if (action === 'remove' && was !== 'waiting') return res.status(400).json({ success: false, error: 'Use delete for a scrap that is already posted' });
+      const next = action === 'remove' ? 'removed' : action;
+      await pool.query(`UPDATE profile_scraps SET status = ? WHERE id = ?`, [next, s.id]);
+      if (action === 'public' && (req.body || {}).always && s.author_profile_id !== req.home.id) {
+        try { await pool.query(`INSERT INTO scrap_trust (owner_profile_id, writer_profile_id, created_at) VALUES (?, ?, ?)`, [req.home.id, s.author_profile_id, now()]); } catch { /* already trusted */ }
+      }
+      if (was === 'waiting' && s.author_profile_id !== req.home.id) {
+        try {
+          const msg = next === 'removed' ? `${req.home.display_name} did not post your scrap on their wall` : `${req.home.display_name} posted your scrap on their wall`;
+          await notifyPerson(s.author_profile_id, req.home.id, 'info', { message: msg });
+        } catch (e) { console.error('scrap notice:', e.message); }
+      }
+      res.json({ success: true, status: next });
+    } catch (e) { console.error('scraps decide:', e.message); res.status(500).json({ success: false, error: e.message }); }
   });
 
   app.delete('/api/scraps/:id', requireAuth, async (req, res) => {
@@ -97,8 +188,68 @@ module.exports = function scraps(app, { pool, requireAuth, groupsReady, collectF
       const [r] = await pool.query(`SELECT * FROM profile_scraps WHERE id = ? LIMIT 1`, [String(req.params.id || '')]);
       const s = r[0];
       if (!s || (s.author_profile_id !== req.home.id && s.wall_profile_id !== req.home.id)) return res.status(404).json({ success: false, error: 'Not found' });
+      await pool.query(`DELETE FROM scrap_replies WHERE scrap_id = ?`, [s.id]);
       await pool.query(`DELETE FROM profile_scraps WHERE id = ?`, [s.id]);
       res.json({ success: true });
     } catch (e) { console.error('scraps delete:', e.message); res.status(500).json({ success: false, error: e.message }); }
+  });
+
+  // ---- replies
+  app.post('/api/scraps/:id/replies', requireAuth, async (req, res) => {
+    try {
+      await ready;
+      const [r] = await pool.query(`SELECT * FROM profile_scraps WHERE id = ? LIMIT 1`, [String(req.params.id || '')]);
+      const s = r[0];
+      if (!s) return res.status(404).json({ success: false, error: 'Not found' });
+      const rel = await relationTo(req.home.id, s.wall_profile_id);
+      const mineOrOwner = rel === 'owner' || s.author_profile_id === req.home.id;
+      const st = s.status || 'public';
+      if (rel === 'none' || !(st === 'public' || (st === 'private' && mineOrOwner))) return res.status(403).json({ success: false, error: 'You cannot reply here' });
+      const body = cleanBody((req.body || {}).body);
+      if (!body) return res.status(400).json({ success: false, error: 'Write something first' });
+      if ([...body].length > MAX_LEN) return res.status(400).json({ success: false, error: `Replies can be up to ${MAX_LEN} letters` });
+      const [recent] = await pool.query(`SELECT created_at, scrap_id, body FROM scrap_replies WHERE author_profile_id = ? ORDER BY created_at DESC LIMIT ${MAX_PER_HOUR}`, [req.home.id]);
+      if (recent.length >= MAX_PER_HOUR && new Date(iso(recent[recent.length - 1].created_at)).getTime() > Date.now() - 3600 * 1000) return res.status(429).json({ success: false, error: 'You are writing very fast. Please wait a little.' });
+      if (recent[0] && recent[0].scrap_id === s.id && recent[0].body === body && new Date(iso(recent[0].created_at)).getTime() > Date.now() - 60 * 1000) return res.status(409).json({ success: false, error: 'You just wrote that' });
+      const id = crypto.randomUUID(); const t = now();
+      await pool.query(`INSERT INTO scrap_replies (id, scrap_id, author_profile_id, body, created_at) VALUES (?, ?, ?, ?, ?)`, [id, s.id, req.home.id, body, t]);
+      // tell the scrap's writer and the wall's owner (not the replier)
+      for (const to of new Set([s.author_profile_id, s.wall_profile_id])) {
+        if (to === req.home.id) continue;
+        try { await notifyPerson(to, req.home.id, 'info', { message: `${req.home.display_name} replied on ${to === s.wall_profile_id && to !== s.author_profile_id ? 'your scrap wall' : 'your scrap'}: “${preview(body)}”` }); } catch (e) { console.error('reply notice:', e.message); }
+      }
+      res.json({ success: true, data: { id, body, created_at: iso(t), author: groupMemberOut({ ...req.home, photo_compressed_url: req.home.photo_compressed_url, photo_url: req.home.photo_url }), can_delete: true } });
+    } catch (e) { console.error('scraps reply:', e.message); res.status(500).json({ success: false, error: 'Could not reply' }); }
+  });
+
+  app.delete('/api/scraps/replies/:rid', requireAuth, async (req, res) => {
+    try {
+      await ready;
+      const [r] = await pool.query(`SELECT r.*, s.wall_profile_id FROM scrap_replies r JOIN profile_scraps s ON s.id = r.scrap_id WHERE r.id = ? LIMIT 1`, [String(req.params.rid || '')]);
+      const x = r[0];
+      if (!x || (x.author_profile_id !== req.home.id && x.wall_profile_id !== req.home.id)) return res.status(404).json({ success: false, error: 'Not found' });
+      await pool.query(`DELETE FROM scrap_replies WHERE id = ?`, [x.id]);
+      res.json({ success: true });
+    } catch (e) { console.error('scraps reply delete:', e.message); res.status(500).json({ success: false, error: e.message }); }
+  });
+
+  // ---- the owner's wall settings: family auto-post switch, and the list of people whose scraps post without asking
+  app.put('/api/scraps/settings', requireAuth, async (req, res) => {
+    try {
+      await ready;
+      const v = (req.body || {}).auto_family ? 1 : 0;
+      const [r] = await pool.query(`SELECT 1 FROM scrap_settings WHERE profile_id = ? LIMIT 1`, [req.home.id]);
+      if (r.length) await pool.query(`UPDATE scrap_settings SET auto_family = ? WHERE profile_id = ?`, [v, req.home.id]);
+      else await pool.query(`INSERT INTO scrap_settings (profile_id, auto_family) VALUES (?, ?)`, [req.home.id, v]);
+      res.json({ success: true, settings: { auto_family: !!v } });
+    } catch (e) { console.error('scraps settings:', e.message); res.status(500).json({ success: false, error: e.message }); }
+  });
+
+  app.delete('/api/scraps/trusted/:writerId', requireAuth, async (req, res) => {
+    try {
+      await ready;
+      await pool.query(`DELETE FROM scrap_trust WHERE owner_profile_id = ? AND writer_profile_id = ?`, [req.home.id, String(req.params.writerId || '')]);
+      res.json({ success: true });
+    } catch (e) { console.error('scraps trust:', e.message); res.status(500).json({ success: false, error: e.message }); }
   });
 };
