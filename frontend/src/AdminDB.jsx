@@ -64,6 +64,25 @@ export default function AdminDB() {
   const [copied, setCopied] = useState('');
   const [newPw, setNewPw] = useState(null);        // { id, password, days } shown once after a reset
   const [resetting, setResetting] = useState(false);
+  // testimonials shown on the public Login page (added only after the person has agreed)
+  const [tms, setTms] = useState(null);
+  const [tmForm, setTmForm] = useState({ name: '', place: '', quote: '' });
+  const [tmMsg, setTmMsg] = useState('');
+  const tmCall = async (path, method, body) => {
+    try {
+      const r = await fetch(`${API_URL}${path}`, { method, headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      return await r.json();
+    } catch { return { success: false, message: 'Could not reach the server' }; }
+  };
+  const loadTms = async () => { const j = await tmCall('/api/admin/testimonials', 'GET'); if (j.success) setTms(j.data); else setTmMsg(j.message || 'Could not load'); };
+  const addTm = async () => {
+    setTmMsg('');
+    const j = await tmCall('/api/admin/testimonials', 'POST', tmForm);
+    if (j.success) { setTmForm({ name: '', place: '', quote: '' }); setTmMsg('Added. It shows on the Login page within 10 minutes.'); loadTms(); } else setTmMsg(j.message || 'Could not add');
+  };
+  const flipTm = async (t) => { const j = await tmCall(`/api/admin/testimonials/${encodeURIComponent(t.id)}`, 'PUT', { shown: !t.shown }); if (j.success) loadTms(); else setTmMsg(j.message || 'Could not change'); };
+  const delTm = async (t) => { if (!window.confirm(`Delete the testimonial from ${t.name}?`)) return; const j = await tmCall(`/api/admin/testimonials/${encodeURIComponent(t.id)}`, 'DELETE'); if (j.success) loadTms(); else setTmMsg(j.message || 'Could not delete'); };
+  useEffect(() => { if (adminKey && activeTab === 'testimonials' && !tms) loadTms(); }, [activeTab, adminKey]); // eslint-disable-line
   const folderInputRef = useRef(null);
 
   // Remove any old key that earlier versions of this page saved in the browser
@@ -235,6 +254,7 @@ export default function AdminDB() {
         <div style={{display:'flex', flexDirection:'column', gap:8}}>
           <button onClick={()=>setActiveTab('tables')} style={btnStyle(activeTab==='tables')}>📊 Table Details</button>
           <button onClick={()=>setActiveTab('users')} style={btnStyle(activeTab==='users')}>👤 User Details</button>
+          <button onClick={()=>setActiveTab('testimonials')} style={btnStyle(activeTab==='testimonials')}>⭐ Testimonials</button>
           <button onClick={()=>setActiveTab('files')} style={btnStyle(activeTab==='files')}>📁 File Structure</button>
           <button onClick={()=>{setActiveTab('local'); if(!localFileStructure) loadLocalFileStructure();}} style={btnStyle(activeTab==='local')}>💻 Local File Structure</button>
         </div>
@@ -246,6 +266,37 @@ export default function AdminDB() {
       <div style={{flex:1, padding:'20px', overflow:'auto'}}>
         <div style={{maxWidth:'1100px', margin:'0 auto'}}>
           
+          {activeTab==='testimonials' && (
+            <>
+              <h1 style={{fontSize:'28px', fontWeight:'bold', marginBottom:'6px'}}>⭐ Testimonials</h1>
+              <p style={{fontSize:13, color:'#6b7280', marginBottom:16}}>These appear on the Login page. Add one only after the person has agreed to it being shown with their name.</p>
+              <div style={{background:'white', border:'1px solid #e5e7eb', borderRadius:10, padding:16, marginBottom:16, display:'grid', gap:10, maxWidth:640}}>
+                <input value={tmForm.name} maxLength={80} onChange={e=>setTmForm({...tmForm, name:e.target.value})} placeholder="Name, e.g. Mini Thomas" style={{padding:'10px 12px', borderRadius:8, border:'1px solid #d1d5db', fontSize:15}} />
+                <input value={tmForm.place} maxLength={80} onChange={e=>setTmForm({...tmForm, place:e.target.value})} placeholder="Place, e.g. Aluva, Kerala (optional)" style={{padding:'10px 12px', borderRadius:8, border:'1px solid #d1d5db', fontSize:15}} />
+                <textarea value={tmForm.quote} maxLength={400} rows={3} onChange={e=>setTmForm({...tmForm, quote:e.target.value})} placeholder="What they said (up to 400 letters)" style={{padding:'10px 12px', borderRadius:8, border:'1px solid #d1d5db', fontSize:15, resize:'vertical'}} />
+                <div style={{display:'flex', gap:10, alignItems:'center'}}>
+                  <button onClick={addTm} style={{background:'#111', color:'white', border:'none', padding:'10px 18px', borderRadius:8, fontWeight:700, cursor:'pointer'}}>Add testimonial</button>
+                  <span style={{fontSize:12, color:'#6b7280'}}>{tmForm.quote.length}/400</span>
+                </div>
+                {tmMsg && <div style={{fontSize:13, color: /Added/.test(tmMsg) ? '#15803d' : '#dc2626'}}>{tmMsg}</div>}
+              </div>
+              {tms === null && <div>Loading…</div>}
+              {tms && !tms.length && <div style={{color:'#6b7280', fontSize:14}}>None yet. The testimonials section stays hidden on the Login page until you add one.</div>}
+              <div style={{display:'grid', gap:10, maxWidth:640}}>
+                {(tms || []).map(t => (
+                  <div key={t.id} style={{background:'white', border:'1px solid #e5e7eb', borderRadius:10, padding:14, opacity: t.shown ? 1 : 0.55}}>
+                    <div style={{fontSize:15, fontStyle:'italic'}}>“{t.quote}”</div>
+                    <div style={{fontSize:13, color:'#6b7280', marginTop:6}}>{t.name}{t.place ? `, ${t.place}` : ''} {t.shown ? '' : '· hidden'}</div>
+                    <div style={{display:'flex', gap:8, marginTop:10}}>
+                      <button onClick={()=>flipTm(t)} style={{background:'white', border:'1px solid #ccc', padding:'6px 14px', borderRadius:20, cursor:'pointer', fontSize:12}}>{t.shown ? 'Hide' : 'Show'}</button>
+                      <button onClick={()=>delTm(t)} style={{background:'white', border:'1px solid #fca5a5', color:'#b91c1c', padding:'6px 14px', borderRadius:20, cursor:'pointer', fontSize:12}}>Delete</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
           {activeTab==='tables' && (
             <>
               <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px'}}>

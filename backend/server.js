@@ -63,6 +63,7 @@ const { chatOpenDirect } = require('./routes/chat')(app, { pool, requireAuth, cr
 // ----- POINTS and NEWS live in routes/ (moved out of this file; behaviour unchanged) -----
 const { awardCard, takeBackCard } = require('./routes/points')(app, { pool, groupHome, requireAuth });
 require('./routes/news')(app);
+require('./routes/landing')(app, { pool });
 
 // ----- FAMILY (tree, add / remove, invite, repair) lives in routes/family.js -----
 const { familyAddInternal } = require('./routes/family')(app, { pool, groupHome, notifyPerson, takeBackCard });

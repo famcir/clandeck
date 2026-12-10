@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import logo from './assets/clandeck-logo.png';
 import './Login.css';
+import LandingInfo from './landing/LandingInfo.jsx';
 
 const API_BASE = 
   import.meta.env.VITE_API_URL || 
@@ -10,6 +11,9 @@ const API_BASE =
 // things saved in the browser for one person: wiped on every new login so nobody sees the previous person's photo / name / family
 const CACHED_KEYS = ['user', 'userId', 'uname', 'token', 'photo_url', 'clandeck_photo_pos', 'profile_nickname', 'profile_visibility', 'profile_name', 'clandeck_family', 'clandeck_groups', 'clandeck_privacy', 'admin_key'];
 
+// the country is optional; it only feeds the "used in N countries" number on the home page
+const COUNTRIES = ['India', 'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain', 'United States', 'United Kingdom', 'Canada', 'Australia', 'New Zealand', 'Singapore', 'Malaysia', 'Germany', 'Ireland', 'France', 'Italy', 'Netherlands', 'Switzerland', 'Sweden', 'Japan', 'South Africa', 'Maldives', 'Sri Lanka', 'Nepal', 'Bangladesh', 'Pakistan', 'Other'];
+
 export default function Login({ onLoginSuccess, onGoConstruction }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +22,7 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
   const [loginLoading, setLoginLoading] = useState(false);
   // "Create new account" form (anyone can join and start with an empty tree)
   const [mode, setMode] = useState('login');
-  const [su, setSu] = useState({ name: '', gender: '', uname: '', password: '', password2: '', mobile: '', email: '' });
+  const [su, setSu] = useState({ name: '', gender: '', uname: '', password: '', password2: '', mobile: '', email: '', country: '' });
   const setF = (k) => (e) => setSu((v) => ({ ...v, [k]: e.target.value }));
 
   const handleDeckLogin = async (e) => {
@@ -59,7 +63,7 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
       const res = await fetch(`${API_BASE}/api/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: su.name.trim(), gender: su.gender, uname: su.uname.trim(), password: su.password, mobile: su.mobile.trim(), email: su.email.trim() })
+        body: JSON.stringify({ name: su.name.trim(), gender: su.gender, uname: su.uname.trim(), password: su.password, mobile: su.mobile.trim(), email: su.email.trim(), country: su.country })
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.msg || 'Could not create the account');
@@ -77,7 +81,10 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
 
   const noAuto = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false };
 
+  const showForm = (m) => { setLoginErr(''); setMode(m); };
   return (
+    <div className="lp-page">
+      <style>{`.lp-page { height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; } .lp-page .login-wrapper { position: relative !important; height: auto !important; min-height: 100vh !important; overflow: visible !important; }`}</style>
     <div className="login-wrapper">
       <style>{`.login-wrapper, .login-wrapper * { font-family: Arial, Helvetica, sans-serif; }`}</style>
       {/* FULL PAGE LOADER WHEN LOGGING IN */}
@@ -137,6 +144,10 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
               <select value={su.gender} onChange={setF('gender')} required style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 14, background: '#fff' }}>
                 <option value="">Select…</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
               </select></div>
+            <div className="form-group"><label>COUNTRY YOU LIVE IN (OPTIONAL)</label>
+              <select value={su.country} onChange={setF('country')} style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 16, background: '#fff' }}>
+                <option value="">Select…</option>{COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select></div>
             <div className="form-group"><label>CHOOSE A USERNAME</label>
               <input type="text" placeholder="letters, numbers . _ -" value={su.uname} onChange={setF('uname')} autoComplete="username" {...noAuto} required /></div>
             <div className="form-group"><label>MOBILE NUMBER</label>
@@ -155,6 +166,8 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
           <p className="back-link" onClick={onGoConstruction}>← Back to Construction</p>
         </div>
       </div>
+    </div>
+    <LandingInfo api={API_BASE} onJoin={() => showForm('signup')} onLogin={() => showForm('login')} />
     </div>
   );
 }

@@ -53,6 +53,9 @@ module.exports = function signup(app, { pool, hashPassword, signToken, crypto })
         `INSERT INTO profiles (id, owner_user_id, display_name, gender, show_in_deck, is_claimed, created_at) VALUES (?, ?, ?, ?, 1, 1, NOW())`,
         [id, id, name, gender]
       );
+      // the country they live in (optional; used only for the "used in N countries" number on the home page)
+      const country = String(b.country || '').replace(/\s+/g, ' ').trim();
+      if (/^[A-Za-z][A-Za-z .'()-]{1,58}$/.test(country)) { try { await pool.query('UPDATE profiles SET country = ? WHERE id = ?', [country, id]); } catch { /* the column is added when the server starts */ } }
       const user = { id, name, uname, username: uname, mobile: mobile || null, email: email || null, photo_url: null, status: 'active', is_temp: 0 };
       res.json({ success: true, msg: `Welcome, ${name}!`, token: signToken(id), user, id, name, uname, photo_url: null, is_temp: 0 });
     } catch (e) {
