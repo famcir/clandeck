@@ -82,11 +82,70 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
   const noAuto = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false };
 
   const showForm = (m) => { setLoginErr(''); setMode(m); };
+  const formCard = (
+      <div className="form-container">
+        <h2 className="form-title">Your Clan, In One Deck</h2>
+        <p className="form-desc">{mode === 'login' ? 'Welcome back — sign in to continue' : 'Create your free account — you start with an empty tree and add your family next'}</p>
+
+        {loginErr && <div className="error-box">{loginErr}</div>}
+
+        {mode === 'login' ? (
+        <>
+
+        <form onSubmit={handleDeckLogin}>
+          <div className="form-group">
+            <label>USERNAME</label>
+            {/* autoCapitalize/autoCorrect off: phone keyboards otherwise change "raman.2917" into "Raman.2917" */}
+            <input type="text" placeholder="e.g. UNTeju" value={username} onChange={(e)=>setUsername(e.target.value)}
+              autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
+          </div>
+          <div className="form-group">
+            <label>PASSWORD</label>
+            <div className="password-wrapper">
+              <input type={showPass?"text":"password"} placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)}
+                autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
+              <span className="toggle-eye" onClick={()=>setShowPass(!showPass)}>{showPass?"🙈":"👁️"}</span>
+            </div>
+          </div>
+          <button type="submit" className="login-btn black-btn" disabled={loginLoading}>
+            {loginLoading ? "Loading Deck..." : "Log in"}
+          </button>
+        </form>
+        <p className="back-link" style={{ marginTop: 14 }} onClick={() => { setLoginErr(''); setMode('signup'); }}>New to ClanDeck? Create a new account</p>
+        </>
+        ) : (
+        <form onSubmit={handleSignup}>
+          <div className="form-group"><label>FULL NAME</label>
+            <input type="text" placeholder="e.g. Anil Kumar" value={su.name} onChange={setF('name')} autoComplete="name" required /></div>
+          <div className="form-group"><label>GENDER</label>
+            <select value={su.gender} onChange={setF('gender')} required style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 14, background: '#fff' }}>
+              <option value="">Select…</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+            </select></div>
+          <div className="form-group"><label>COUNTRY YOU LIVE IN (OPTIONAL)</label>
+            <select value={su.country} onChange={setF('country')} style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 16, background: '#fff' }}>
+              <option value="">Select…</option>{COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select></div>
+          <div className="form-group"><label>CHOOSE A USERNAME</label>
+            <input type="text" placeholder="letters, numbers . _ -" value={su.uname} onChange={setF('uname')} autoComplete="username" {...noAuto} required /></div>
+          <div className="form-group"><label>MOBILE NUMBER</label>
+            <input type="tel" placeholder="e.g. 9876543210" value={su.mobile} onChange={setF('mobile')} autoComplete="tel" /></div>
+          <div className="form-group"><label>EMAIL (OPTIONAL IF MOBILE GIVEN)</label>
+            <input type="email" placeholder="name@example.com" value={su.email} onChange={setF('email')} autoComplete="email" {...noAuto} /></div>
+          <div className="form-group"><label>PASSWORD (6+ CHARACTERS)</label>
+            <input type={showPass ? 'text' : 'password'} value={su.password} onChange={setF('password')} autoComplete="new-password" {...noAuto} required minLength={6} /></div>
+          <div className="form-group"><label>PASSWORD AGAIN</label>
+            <input type={showPass ? 'text' : 'password'} value={su.password2} onChange={setF('password2')} autoComplete="new-password" {...noAuto} required minLength={6} />
+            <p className="back-link" style={{ marginTop: 6 }} onClick={() => setShowPass(!showPass)}>{showPass ? 'Hide passwords' : 'Show passwords'}</p></div>
+          <button type="submit" className="login-btn black-btn" disabled={loginLoading}>{loginLoading ? 'Creating…' : 'Create account'}</button>
+          <p className="back-link" style={{ marginTop: 14 }} onClick={() => { setLoginErr(''); setMode('login'); }}>← I already have an account</p>
+        </form>
+        )}
+        <p className="back-link" onClick={onGoConstruction}>← Back to Construction</p>
+      </div>
+  );
   return (
     <div className="lp-page">
-      <style>{`.lp-page { height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; } .lp-page .login-wrapper { position: relative !important; height: auto !important; min-height: 100vh !important; overflow: visible !important; }`}</style>
-    <div className="login-wrapper">
-      <style>{`.login-wrapper, .login-wrapper * { font-family: Arial, Helvetica, sans-serif; }`}</style>
+      <style>{`.lp-page { height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #f7f4ef; } .lp-page, .lp-page * { font-family: Arial, Helvetica, sans-serif; }`}</style>
       {/* FULL PAGE LOADER WHEN LOGGING IN */}
       {loginLoading && (
         <div className="welcome-overlay">
@@ -98,76 +157,7 @@ export default function Login({ onLoginSuccess, onGoConstruction }) {
         </div>
       )}
 
-      <div className="brand-section">
-        <div className="brand-content">
-          <img src={logo} alt="ClanDeck" className="main-logo" />
-          <p className="brand-subtitle">Manage your entire family in one beautiful deck.</p>
-        </div>
-      </div>
-
-      <div className="form-section">
-        <div className="form-container">
-          <h2 className="form-title">Your Clan, In One Deck</h2>
-          <p className="form-desc">{mode === 'login' ? 'Welcome back — sign in to continue' : 'Create your free account — you start with an empty tree and add your family next'}</p>
-
-          {loginErr && <div className="error-box">{loginErr}</div>}
-
-          {mode === 'login' ? (
-          <>
-
-          <form onSubmit={handleDeckLogin}>
-            <div className="form-group">
-              <label>USERNAME</label>
-              {/* autoCapitalize/autoCorrect off: phone keyboards otherwise change "raman.2917" into "Raman.2917" */}
-              <input type="text" placeholder="e.g. UNTeju" value={username} onChange={(e)=>setUsername(e.target.value)}
-                autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
-            </div>
-            <div className="form-group">
-              <label>PASSWORD</label>
-              <div className="password-wrapper">
-                <input type={showPass?"text":"password"} placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)}
-                  autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
-                <span className="toggle-eye" onClick={()=>setShowPass(!showPass)}>{showPass?"🙈":"👁️"}</span>
-              </div>
-            </div>
-            <button type="submit" className="login-btn black-btn" disabled={loginLoading}>
-              {loginLoading ? "Loading Deck..." : "Log in"}
-            </button>
-          </form>
-          <p className="back-link" style={{ marginTop: 14 }} onClick={() => { setLoginErr(''); setMode('signup'); }}>New to ClanDeck? Create a new account</p>
-          </>
-          ) : (
-          <form onSubmit={handleSignup}>
-            <div className="form-group"><label>FULL NAME</label>
-              <input type="text" placeholder="e.g. Anil Kumar" value={su.name} onChange={setF('name')} autoComplete="name" required /></div>
-            <div className="form-group"><label>GENDER</label>
-              <select value={su.gender} onChange={setF('gender')} required style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 14, background: '#fff' }}>
-                <option value="">Select…</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
-              </select></div>
-            <div className="form-group"><label>COUNTRY YOU LIVE IN (OPTIONAL)</label>
-              <select value={su.country} onChange={setF('country')} style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ddd', fontSize: 16, background: '#fff' }}>
-                <option value="">Select…</option>{COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select></div>
-            <div className="form-group"><label>CHOOSE A USERNAME</label>
-              <input type="text" placeholder="letters, numbers . _ -" value={su.uname} onChange={setF('uname')} autoComplete="username" {...noAuto} required /></div>
-            <div className="form-group"><label>MOBILE NUMBER</label>
-              <input type="tel" placeholder="e.g. 9876543210" value={su.mobile} onChange={setF('mobile')} autoComplete="tel" /></div>
-            <div className="form-group"><label>EMAIL (OPTIONAL IF MOBILE GIVEN)</label>
-              <input type="email" placeholder="name@example.com" value={su.email} onChange={setF('email')} autoComplete="email" {...noAuto} /></div>
-            <div className="form-group"><label>PASSWORD (6+ CHARACTERS)</label>
-              <input type={showPass ? 'text' : 'password'} value={su.password} onChange={setF('password')} autoComplete="new-password" {...noAuto} required minLength={6} /></div>
-            <div className="form-group"><label>PASSWORD AGAIN</label>
-              <input type={showPass ? 'text' : 'password'} value={su.password2} onChange={setF('password2')} autoComplete="new-password" {...noAuto} required minLength={6} />
-              <p className="back-link" style={{ marginTop: 6 }} onClick={() => setShowPass(!showPass)}>{showPass ? 'Hide passwords' : 'Show passwords'}</p></div>
-            <button type="submit" className="login-btn black-btn" disabled={loginLoading}>{loginLoading ? 'Creating…' : 'Create account'}</button>
-            <p className="back-link" style={{ marginTop: 14 }} onClick={() => { setLoginErr(''); setMode('login'); }}>← I already have an account</p>
-          </form>
-          )}
-          <p className="back-link" onClick={onGoConstruction}>← Back to Construction</p>
-        </div>
-      </div>
-    </div>
-    <LandingInfo api={API_BASE} onJoin={() => showForm('signup')} onLogin={() => showForm('login')} />
+      <LandingInfo api={API_BASE} logo={logo} form={formCard} onJoin={() => showForm('signup')} onLogin={() => showForm('login')} />
     </div>
   );
 }

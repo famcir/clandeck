@@ -9,6 +9,7 @@ const TXT = {
   en: {
     h1: 'Your family, and every group you belong to, in one place.',
     sub: 'Family tree, scrap wall, groups, pages and news. Free, and easy on your phone.',
+    chips: ['Free to join', 'Works on your phone', 'English · മലയാളം · हिन्दी'],
     join: 'Create free account', login: 'I already have an account',
     nMembers: 'members joined', nPeople: 'people in family trees', nPages: 'group pages', nCountries: 'countries',
     insideT: 'What is inside ClanDeck',
@@ -57,6 +58,7 @@ const TXT = {
   ml: {
     h1: 'നിങ്ങളുടെ കുടുംബവും നിങ്ങൾ അംഗമായ എല്ലാ കൂട്ടായ്മകളും ഒരേ സ്ഥലത്ത്.',
     sub: 'ഫാമിലി ട്രീ, സ്ക്രാപ്പ് വാൾ, ഗ്രൂപ്പുകൾ, പേജുകൾ, വാർത്ത. സൗജന്യം, ഫോണിൽ എളുപ്പം.',
+    chips: ['ചേരാൻ സൗജന്യം', 'ഫോണിൽ പ്രവർത്തിക്കും', 'English · മലയാളം · हिन्दी'],
     join: 'സൗജന്യ അക്കൗണ്ട് തുടങ്ങൂ', login: 'എനിക്ക് അക്കൗണ്ട് ഉണ്ട്',
     nMembers: 'അംഗങ്ങൾ', nPeople: 'ഫാമിലി ട്രീയിലെ ആളുകൾ', nPages: 'ഗ്രൂപ്പ് പേജുകൾ', nCountries: 'രാജ്യങ്ങൾ',
     insideT: 'ClanDeck-ൽ എന്തെല്ലാം ഉണ്ട്',
@@ -105,6 +107,7 @@ const TXT = {
   hi: {
     h1: 'आपका परिवार और आपके सभी समूह, एक ही जगह।',
     sub: 'फ़ैमिली ट्री, स्क्रैप वॉल, ग्रुप, पेज और ख़बरें। मुफ़्त, और फ़ोन पर आसान।',
+    chips: ['जुड़ना मुफ़्त', 'फ़ोन पर चलता है', 'English · മലയാളം · हिन्दी'],
     join: 'मुफ़्त खाता बनाएँ', login: 'मेरा खाता पहले से है',
     nMembers: 'सदस्य जुड़े', nPeople: 'फ़ैमिली ट्री में लोग', nPages: 'ग्रुप पेज', nCountries: 'देश',
     insideT: 'ClanDeck में क्या-क्या है',
@@ -158,15 +161,21 @@ const CSS = `
 .lpi-in { max-width: 1040px; margin: 0 auto; }
 .lpi h2 { font-size: 24px; margin: 0 0 16px; text-align: center; }
 .lpi-sec { margin-top: 48px; }
-.lpi-top { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.lpi-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lpi-logo { height: 46px; width: auto; object-fit: contain; display: block; }
+.lpi-langs { display: flex; gap: 6px; flex-wrap: wrap; }
 .lpi-lang { min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid #d8c5a3; background: #fff; cursor: pointer; font-size: 13px; }
 .lpi-lang[aria-pressed="true"] { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
-.lpi-hero { text-align: center; padding: 8px 0 8px; }
-.lpi-hero h1 { font-size: 30px; line-height: 38px; margin: 0 auto 10px; max-width: 760px; }
-.lpi-hero p { margin: 0 auto 20px; max-width: 620px; color: #555; font-size: 16px; line-height: 24px; }
-.lpi-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.lpi-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; padding: 28px 0 8px; }
+.lpi-hero h1 { font-size: 36px; line-height: 44px; margin: 0 0 12px; }
+.lpi-hero p.sub { margin: 0 0 22px; color: #555; font-size: 17px; line-height: 26px; max-width: 520px; }
+.lpi-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .lpi-btn { min-height: 48px; padding: 12px 22px; border-radius: 999px; border: none; background: #1a1a1a; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
 .lpi-btn.light { background: #fff; color: #1a1a1a; border: 1px solid #d8c5a3; }
+.lpi-points { display: flex; gap: 8px 16px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: #555; }
+.lpi-points span::before { content: '✓ '; color: #1f8f4a; font-weight: 700; }
+.lpi-formcard { background: #fff; border: 1px solid #e9e2d6; border-radius: 18px; padding: 28px 22px; box-shadow: 0 8px 28px rgba(60, 45, 20, 0.08); scroll-margin-top: 12px; }
+.lpi-formcard .form-container { margin: 0 auto; }
 .lpi-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .lpi-stat { background: #fffefb; border: 1px solid #e9e2d6; border-radius: 14px; padding: 18px 10px; text-align: center; }
 .lpi-stat b { display: block; font-size: 32px; color: #1a1a1a; }
@@ -201,10 +210,11 @@ const CSS = `
 .lpi-final h2 { color: #fff; }
 .lpi-final .lpi-btn { background: #c9ad83; color: #1a1a1a; }
 .lpi-priv { text-align: center; margin: 18px 0 0; font-size: 13px; color: #666; }
-@media (max-width: 600px) { .lpi-hero h1 { font-size: 24px; line-height: 31px; } .lpi h2 { font-size: 21px; } }
+@media (max-width: 860px) { .lpi-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; text-align: center; } .lpi-hero p.sub { margin-left: auto; margin-right: auto; } .lpi-btns, .lpi-points { justify-content: center; } .lpi-logo { height: 40px; } }
+@media (max-width: 600px) { .lpi-hero h1 { font-size: 26px; line-height: 33px; } .lpi h2 { font-size: 21px; } .lpi { padding-top: 18px; } }
 `;
 
-export default function LandingInfo({ api, onJoin, onLogin }) {
+export default function LandingInfo({ api, logo, form, onJoin, onLogin }) {
   const [lang, setLang] = useState(() => { try { const l = localStorage.getItem('clandeck_lang'); return TXT[l] ? l : 'en'; } catch { return 'en'; } });
   const [data, setData] = useState(null);
   const [tab, setTab] = useState(0);
@@ -219,10 +229,10 @@ export default function LandingInfo({ api, onJoin, onLogin }) {
   const stats = data ? [
     [data.members, X.nMembers], [data.people, X.nPeople], [data.pages, X.nPages], [data.countries.length >= 2 ? data.countries.length : 0, X.nCountries],
   ].filter(([n]) => n > 0) : [];
-  // the Login page scrolls inside its own box (.lp-page), so scroll that box (and the window, in case the page is used without it)
+  // go to the sign-in card (it sits in the first screen, so on a phone it is just under the headline)
   const toTop = (fn) => () => {
     fn();
-    try { const box = document.querySelector('.lp-page'); if (box) box.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* ignore */ }
+    try { setTimeout(() => { const f = document.getElementById('lp-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); } catch { /* ignore */ }
   };
   const why = X.why[tab];
 
@@ -230,17 +240,24 @@ export default function LandingInfo({ api, onJoin, onLogin }) {
     <section className="lpi" id="clandeck-about" aria-label="About ClanDeck">
       <style>{CSS}</style>
       <div className="lpi-in">
-        <div className="lpi-top" role="group" aria-label="Language">
-          {LANGS.map(([c, n]) => <button key={c} type="button" className="lpi-lang" aria-pressed={lang === c} onClick={() => pick(c)}>{n}</button>)}
+        <div className="lpi-bar">
+          {logo && <img src={logo} alt="ClanDeck" className="lpi-logo" />}
+          <div className="lpi-langs" role="group" aria-label="Language">
+            {LANGS.map(([c, n]) => <button key={c} type="button" className="lpi-lang" aria-pressed={lang === c} onClick={() => pick(c)}>{n}</button>)}
+          </div>
         </div>
 
         <div className="lpi-hero">
-          <h1>{X.h1}</h1>
-          <p>{X.sub}</p>
-          <div className="lpi-btns">
-            <button type="button" className="lpi-btn" onClick={toTop(onJoin)}>{X.join}</button>
-            <button type="button" className="lpi-btn light" onClick={toTop(onLogin)}>{X.login}</button>
+          <div>
+            <h1>{X.h1}</h1>
+            <p className="sub">{X.sub}</p>
+            <div className="lpi-btns">
+              <button type="button" className="lpi-btn" onClick={toTop(onJoin)}>{X.join}</button>
+              <button type="button" className="lpi-btn light" onClick={toTop(onLogin)}>{X.login}</button>
+            </div>
+            <div className="lpi-points">{X.chips.map((c) => <span key={c}>{c}</span>)}</div>
           </div>
+          <div className="lpi-formcard" id="lp-form">{form}</div>
         </div>
 
         {stats.length > 0 && (
